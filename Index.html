@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Divi's Laboratories — Research Dashboard · v0.3.0</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=DM+Sans:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<script>window.__cdnOk={chart:false,fonts:true};function __cdnFail(){var el=document.getElementById('offline-notice');if(el)el.classList.add('show');}</script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.js" onload="window.__cdnOk.chart=true" onerror="window.__cdnOk.chart=false;__cdnFail()"></script>
+<style>
+:root[data-theme="light"]{--bg:#fffaf0;--ink:#1a1410;--ink-soft:#5b5145;--line:#e8dec8;--card:#fff;--card-soft:#fdf6e3;--shadow:0 1px 0 rgba(0,0,0,0.04),0 8px 24px -12px rgba(0,0,0,0.08);--c-blue:#2563eb;--c-purple:#7c3aed;--c-cyan:#0891b2;--c-orange:#ea580c;--c-green:#16a34a;--c-pink:#db2777;--c-amber:#d97706;--c-red:#dc2626;--gold:#c89b3c;--silver:#9ea7b1;--bronze:#a26b42;--neutral:#9b9384;}
+:root[data-theme="dark"]{--bg:#0a0810;--ink:#f4ede0;--ink-soft:#9a9080;--line:#1f1828;--card:#15101e;--card-soft:#1c1428;--shadow:0 1px 0 rgba(255,255,255,0.04),0 12px 30px -10px rgba(0,0,0,0.6);--c-blue:#60a5fa;--c-purple:#a78bfa;--c-cyan:#22d3ee;--c-orange:#fb923c;--c-green:#4ade80;--c-pink:#f472b6;--c-amber:#fbbf24;--c-red:#f87171;--gold:#e6b455;--silver:#c0c5cc;--bronze:#c2895c;--neutral:#9b9384;}
+*{box-sizing:border-box}html,body{margin:0;padding:0}
+body{font-family:"DM Sans",system-ui,sans-serif;background:var(--bg);color:var(--ink);line-height:1.55;transition:background 0.4s,color 0.4s;}
+.wrap{max-width:1280px;margin:0 auto;padding:0 24px}
+.serif-italic{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-weight:400}
+.topbar{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:color-mix(in srgb,var(--bg) 78%,transparent);border-bottom:1px solid var(--line);}
+.tb-inner{display:flex;align-items:center;justify-content:space-between;padding:14px 24px;max-width:1280px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:12px}
+.brand-mark{width:36px;height:36px;border-radius:9px;background:conic-gradient(from 90deg,var(--c-blue),var(--c-purple),var(--c-pink),var(--c-orange),var(--c-amber),var(--c-blue));display:grid;place-items:center;color:#fff;font-weight:800;font-family:"Bricolage Grotesque",sans-serif;box-shadow:var(--shadow);}
+.brand-name{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:16px}
+.brand-meta{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-soft)}
+.tb-nav{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.tb-nav a{color:var(--ink-soft);text-decoration:none;font-size:12px;font-weight:500;padding:6px 0}
+.tb-nav a:hover{color:var(--ink)}
+@media(max-width:1100px){.tb-nav{display:none}}
+.theme-btn{width:38px;height:38px;border-radius:50%;background:var(--card);border:1px solid var(--line);display:grid;place-items:center;cursor:pointer;color:var(--ink)}
+.theme-btn .moon,.theme-btn .sun{display:none}
+:root[data-theme="light"] .theme-btn .moon{display:block}
+:root[data-theme="dark"] .theme-btn .sun{display:block}
+.hero{padding:54px 0 36px}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:6px 14px;font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-soft);text-transform:uppercase}
+.eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--c-green);box-shadow:0 0 0 3px color-mix(in srgb,var(--c-green) 25%,transparent)}
+.hero-headline{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:clamp(42px,8vw,96px);line-height:0.95;letter-spacing:-0.04em;margin:18px 0 16px}
+.hero-headline .a{color:var(--c-orange)}.hero-headline .c{color:var(--c-blue)}
+.hero-sub{font-size:17px;color:var(--ink-soft);max-width:780px;line-height:1.5}
+.hero-meta{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--ink-soft);margin-top:14px}
+.hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:30px}
+@media(max-width:900px){.hero-stats{grid-template-columns:repeat(2,1fr)}}
+.stat{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;overflow:hidden}
+.stat::before{content:"";position:absolute;top:0;left:0;right:0;height:5px;background:var(--accent)}
+.stat .lbl{font-family:"JetBrains Mono",monospace;font-size:10px;text-transform:uppercase;color:var(--ink-soft);margin-bottom:6px}
+.stat .num{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:28px;color:var(--ink);margin-bottom:6px}
+.stat .desc{font-size:12px;color:var(--ink-soft);line-height:1.4}
+.sec-title-row{margin-top:54px;margin-bottom:18px}
+.sec-eyebrow{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-soft);letter-spacing:0.1em;text-transform:uppercase}
+.sec-title{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:clamp(26px,4vw,42px);letter-spacing:-0.025em;margin:6px 0 0}
+.sec-title em{font-family:"Instrument Serif",serif;font-style:italic;font-weight:400;color:var(--c-purple)}
+.sec-sub{color:var(--ink-soft);font-size:14px;max-width:760px;margin-top:8px}
+.score-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+@media(max-width:880px){.score-grid{grid-template-columns:repeat(2,1fr)}}
+.score{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:center;position:relative;overflow:hidden}
+.score::before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--accent)}
+.score .ring{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;margin:0 auto 8px;background:conic-gradient(var(--accent) calc(var(--v)*10%),color-mix(in srgb,var(--accent) 12%,transparent) 0)}
+.score .ring .inner{width:50px;height:50px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:22px;color:var(--accent)}
+.score .lbl{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:14px}
+.score .desc{font-size:11px;color:var(--ink-soft);margin-top:2px}
+.setup{display:grid;grid-template-columns:1.55fr 1fr;gap:32px;align-items:start}
+@media(max-width:900px){.setup{grid-template-columns:1fr}}
+.dropcap p{font-size:15px;line-height:1.7;margin:0 0 14px}
+.dropcap p:first-child::first-letter{font-family:"Instrument Serif",serif;font-style:italic;font-size:78px;float:left;line-height:0.8;padding:8px 12px 0 0;color:var(--c-orange)}
+.kv{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px}
+.kv-title{font-family:"JetBrains Mono",monospace;font-size:11px;text-transform:uppercase;color:var(--ink-soft);margin-bottom:14px}
+.kv-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed var(--line);font-size:13px}
+.kv-row:last-child{border-bottom:0}
+.kv-row b{font-family:"JetBrains Mono",monospace;font-weight:600}
+.kv-row .key{color:var(--ink-soft)}
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:900px){.charts-grid{grid-template-columns:1fr}}
+.chart-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.chart-card h3{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:16px;margin:0 0 14px;display:flex;align-items:center;gap:8px}
+.chart-card h3 .num{background:var(--accent);color:#fff;font-family:"JetBrains Mono",monospace;font-size:11px;padding:1px 8px;border-radius:6px}
+.chart-wrap{position:relative;height:260px}
+.chart-wrap.tall{height:300px}
+.chart-foot{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--ink-soft);margin-top:8px}
+.timeline{position:relative;padding-left:24px;margin-top:8px}
+.timeline::before{content:"";position:absolute;left:7px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.tl-item{position:relative;margin-bottom:14px}
+.tl-item::before{content:"";position:absolute;left:-21px;top:5px;width:11px;height:11px;border-radius:50%;background:var(--c-blue);border:2px solid var(--card);box-shadow:0 0 0 2px var(--c-blue)}
+.tl-item.green::before{background:var(--c-green);box-shadow:0 0 0 2px var(--c-green)}
+.tl-item.amber::before{background:var(--c-amber);box-shadow:0 0 0 2px var(--c-amber)}
+.tl-item.red::before{background:var(--c-red);box-shadow:0 0 0 2px var(--c-red)}
+.tl-date{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--ink-soft);text-transform:uppercase;font-weight:600}
+.tl-title{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:14px;margin:3px 0 4px}
+.tl-desc{font-size:12.5px;color:var(--ink-soft);line-height:1.5}
+.netchange h3{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:15px;margin:0 0 10px}
+.netchange ul{margin:0 0 14px;padding-left:18px;font-size:13.5px;line-height:1.6}
+.netchange .what-it-means{padding:14px 16px;background:var(--card-soft);border:1px dashed var(--line);border-radius:10px;font-size:13px;line-height:1.55}
+.netchange .em{font-family:"Instrument Serif",serif;font-style:italic;color:var(--c-purple)}
+.vcm{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+@media(max-width:1100px){.vcm{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:700px){.vcm{grid-template-columns:repeat(2,1fr)}}
+.vc{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;cursor:pointer;transition:transform 0.18s}
+.vc:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:var(--accent)}
+.vc::before{content:"";position:absolute;top:0;left:0;right:0;height:6px;background:var(--accent);border-top-left-radius:13px;border-top-right-radius:13px}
+.vc-num{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:38px;color:var(--accent);margin-top:6px}
+.vc-name{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:16px;margin-top:4px}
+.vc-pills{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.vc-pills .pill{font-family:"JetBrains Mono",monospace;font-size:9.5px;padding:3px 7px;border-radius:99px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);border:1px solid color-mix(in srgb,var(--accent) 25%,transparent)}
+.vc-players{font-size:11px;color:var(--ink-soft);margin-top:10px;line-height:1.45}
+.vc-arrow{margin-top:8px;font-size:12px;color:var(--accent);font-weight:600}
+.seg{margin-top:30px}
+.seg-head{background:var(--accent);color:#fff;border-radius:14px 14px 0 0;padding:16px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.seg-head .num{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:32px;opacity:0.85}
+.seg-head .name{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:20px}
+.seg-head .desc{font-family:"Instrument Serif",serif;font-style:italic;font-size:15px;opacity:0.95}
+.seg-mini{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.seg-mini .mt{background:rgba(255,255,255,0.16);border:1px solid rgba(255,255,255,0.22);padding:5px 10px;border-radius:8px;min-width:64px}
+.seg-mini .mt .l{font-family:"JetBrains Mono",monospace;font-size:9px;text-transform:uppercase;opacity:0.85}
+.seg-mini .mt .v{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:14px}
+.seg-body{background:var(--card-soft);border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;padding:18px}
+.players{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px}
+.pl{position:relative;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.pl-rank{position:absolute;top:-10px;left:14px;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:12px}
+.pl-rank.gold{background:var(--gold)}.pl-rank.silver{background:var(--silver)}.pl-rank.bronze{background:var(--bronze)}.pl-rank.neutral{background:var(--neutral)}
+.pl-tk{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--ink-soft);margin-top:6px}
+.pl-name{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:15px;margin-top:2px}
+.pl-thesis{font-size:12px;color:var(--ink-soft);line-height:1.5;margin:8px 0 10px}
+.pl-tags{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px}
+.pl-tag{font-family:"JetBrains Mono",monospace;font-size:9px;padding:2px 6px;border-radius:99px;border:1px solid var(--line);color:var(--ink-soft);text-transform:uppercase}
+.pl-tag.acc{background:color-mix(in srgb,var(--accent) 8%,transparent);color:var(--accent)}
+.pl-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-top:8px;border-top:1px dashed var(--line)}
+.pl-grid .m .l{font-family:"JetBrains Mono",monospace;font-size:8.5px;text-transform:uppercase;color:var(--ink-soft)}
+.pl-grid .m .v{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:13px;margin-top:2px}
+.mermaid-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;overflow-x:auto;text-align:center}
+.mermaid-card svg{max-width:100%;height:auto}
+.policy-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 22px}
+.policy-row{padding:13px 0;border-bottom:1px solid var(--line)}
+.policy-row:last-child{border-bottom:0}
+.policy-row .head{display:flex;align-items:center;gap:10px;margin-bottom:5px;flex-wrap:wrap}
+.policy-row h4{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:14px;margin:0}
+.policy-row p{font-size:13px;color:var(--ink-soft);line-height:1.5;margin:0}
+.pol-pill{font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:600;padding:3px 9px;border-radius:99px;text-transform:uppercase}
+.pol-pill.tw{background:color-mix(in srgb,var(--c-green) 16%,transparent);color:var(--c-green)}
+.pol-pill.wt{background:color-mix(in srgb,var(--c-amber) 16%,transparent);color:var(--c-amber)}
+.pol-pill.neut{background:color-mix(in srgb,var(--c-blue) 16%,transparent);color:var(--c-blue)}
+.china-flow{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:760px){.china-flow{grid-template-columns:1fr}}
+.china-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
+.china-card h4{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:15px;margin:0 0 10px}
+.china-card ul{margin:0;padding-left:18px;font-size:13px;line-height:1.55}
+.china-card li{margin-bottom:5px}
+.threat-bar{display:flex;align-items:center;justify-content:center;gap:10px;background:linear-gradient(90deg,color-mix(in srgb,var(--c-red) 18%,var(--card-soft)),var(--card-soft) 50%,color-mix(in srgb,var(--c-green) 18%,var(--card-soft)));border:1px solid var(--line);border-radius:99px;padding:8px 16px;margin:10px 0;font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:600}
+.china-tag{font-family:"JetBrains Mono",monospace;font-size:10px;padding:3px 8px;border-radius:99px;font-weight:600;text-transform:uppercase}
+.china-tag.opp{background:color-mix(in srgb,var(--c-green) 16%,transparent);color:var(--c-green)}
+.china-tag.thr{background:color-mix(in srgb,var(--c-amber) 16%,transparent);color:var(--c-amber)}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:760px){.kpi-grid{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;border-left:3px solid var(--c-blue)}
+.kpi .l{font-family:"JetBrains Mono",monospace;font-size:9.5px;color:var(--ink-soft);text-transform:uppercase}
+.kpi .v{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:17px;margin-top:3px}
+.kpi.green{border-left-color:var(--c-green)}.kpi.amber{border-left-color:var(--c-amber)}.kpi.blue{border-left-color:var(--c-blue)}.kpi.red{border-left-color:var(--c-red)}
+.explainer{background:var(--card-soft);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-bottom:14px;display:flex;gap:14px;align-items:flex-start}
+.explainer .icon{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:24px;color:var(--c-orange);flex-shrink:0}
+.explainer h4{font-family:"JetBrains Mono",monospace;font-size:11px;text-transform:uppercase;color:var(--ink-soft);margin:0 0 6px}
+.explainer p{font-size:13.5px;line-height:1.6;margin:0 0 8px}
+.explainer p:last-child{margin-bottom:0}
+.explainer .em{font-family:"Instrument Serif",serif;font-style:italic;color:var(--c-purple)}
+.takeaways{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+@media(max-width:760px){.takeaways{grid-template-columns:1fr}}
+.tk-card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;border-left:3px solid var(--c-orange)}
+.tk-card.up{border-left-color:var(--c-green)}.tk-card.dn{border-left-color:var(--c-red)}.tk-card.note{border-left-color:var(--c-blue)}.tk-card.warn{border-left-color:var(--c-amber)}
+.tk-card .tk-l{font-family:"JetBrains Mono",monospace;font-size:9.5px;color:var(--ink-soft);text-transform:uppercase;margin-bottom:4px}
+.tk-card .tk-v{font-size:13px;line-height:1.5}
+.lb{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.lb-head{display:grid;grid-template-columns:50px 1.6fr 0.8fr 1.6fr 0.7fr;gap:14px;padding:12px 18px;background:var(--card-soft);border-bottom:1px solid var(--line);font-family:"JetBrains Mono",monospace;font-size:10px;text-transform:uppercase;color:var(--ink-soft)}
+.lb-row{display:grid;grid-template-columns:50px 1.6fr 0.8fr 1.6fr 0.7fr;gap:14px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+.lb-row:last-child{border-bottom:0}
+.lb-row.t1{background:linear-gradient(90deg,color-mix(in srgb,var(--gold) 12%,transparent),transparent 60%)}
+.lb-row.t2{background:linear-gradient(90deg,color-mix(in srgb,var(--silver) 10%,transparent),transparent 60%)}
+.lb-row.t3{background:linear-gradient(90deg,color-mix(in srgb,var(--bronze) 12%,transparent),transparent 60%)}
+.lb-rank{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:30px;color:var(--ink-soft)}
+.lb-row.t1 .lb-rank{color:var(--gold)}.lb-row.t2 .lb-rank{color:var(--silver)}.lb-row.t3 .lb-rank{color:var(--bronze)}
+.lb-name{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:14px}
+.lb-tk{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--ink-soft)}
+.lb-tag{display:inline-block;font-family:"JetBrains Mono",monospace;font-size:9px;padding:2px 7px;border-radius:99px;margin-top:4px}
+.lb-score{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:17px}
+.lb-score .out{font-size:11px;color:var(--ink-soft)}
+.lb-bars{display:flex;gap:5px;align-items:flex-end;height:30px}
+.lb-bars .bar{flex:1;height:0;background:var(--c-blue);border-radius:3px 3px 0 0;transition:height 1s cubic-bezier(0.2,0.7,0.2,1);min-height:4px}
+.lb-bars .bar.b2{background:var(--c-purple)}.lb-bars .bar.b3{background:var(--c-pink)}.lb-bars .bar.b4{background:var(--c-orange)}.lb-bars .bar.b5{background:var(--c-green)}
+.tier{font-family:"JetBrains Mono",monospace;font-size:10px;padding:4px 9px;border-radius:99px;text-transform:uppercase}
+.tier.gold{background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--gold)}.tier.silver{background:color-mix(in srgb,var(--silver) 22%,transparent);color:var(--silver)}.tier.bronze{background:color-mix(in srgb,var(--bronze) 18%,transparent);color:var(--bronze)}.tier.neutral{background:color-mix(in srgb,var(--neutral) 22%,transparent);color:var(--neutral)}
+@media(max-width:760px){.lb-head{display:none}.lb-row{grid-template-columns:40px 1fr 1fr;row-gap:10px}.lb-bars,.tier-cell{grid-column:1/-1}}
+.hm{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.hm table{border-collapse:collapse;min-width:100%}
+.hm th,.hm td{padding:10px 12px;text-align:center;font-size:12px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.hm th{background:var(--card-soft);font-family:"JetBrains Mono",monospace;font-size:10px;text-transform:uppercase;color:var(--ink-soft);white-space:nowrap}
+.hm td:first-child,.hm th:first-child{text-align:left;padding:10px 14px;min-width:140px;position:sticky;left:0;background:var(--card)}
+.hm .catcol{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:13px;padding-left:18px;border-left:5px solid var(--accent)}
+.hm .h1{background:#16a34a;color:#fff}.hm .h2{background:#84cc16}.hm .h3{background:#eab308}.hm .h4{background:#f97316;color:#fff}.hm .h5{background:#dc2626;color:#fff}
+.forensic{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 18px}
+.fr-row{display:flex;align-items:flex-start;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:13px}
+.fr-row:last-child{border-bottom:0}
+.fr-row .dot{width:10px;height:10px;border-radius:50%;margin-top:5px;flex-shrink:0}
+.dot-g{background:var(--c-green);box-shadow:0 0 0 3px color-mix(in srgb,var(--c-green) 22%,transparent)}
+.dot-a{background:var(--c-amber);box-shadow:0 0 0 3px color-mix(in srgb,var(--c-amber) 22%,transparent)}
+.dot-r{background:var(--c-red);box-shadow:0 0 0 3px color-mix(in srgb,var(--c-red) 22%,transparent)}
+.fr-row b{font-family:"Bricolage Grotesque",sans-serif;font-weight:700}
+.wt-table{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.wt-table table{width:100%;border-collapse:collapse;font-size:13px}
+.wt-table th{text-align:left;padding:11px 14px;background:var(--card-soft);font-family:"JetBrains Mono",monospace;font-size:10px;text-transform:uppercase;color:var(--ink-soft);border-bottom:1px solid var(--line)}
+.wt-table td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+.wt-table tr:last-child td{border-bottom:0}
+.wt-status{font-family:"JetBrains Mono",monospace;font-size:10px;padding:3px 8px;border-radius:99px;font-weight:600;text-transform:uppercase}
+.wt-status.beat,.wt-status.done{background:color-mix(in srgb,var(--c-green) 16%,transparent);color:var(--c-green)}
+.wt-status.track{background:color-mix(in srgb,var(--c-blue) 16%,transparent);color:var(--c-blue)}
+.wt-status.prog{background:color-mix(in srgb,var(--c-purple) 16%,transparent);color:var(--c-purple)}
+.wt-status.watch{background:color-mix(in srgb,var(--c-amber) 16%,transparent);color:var(--c-amber)}
+.wt-tk{font-family:"JetBrains Mono",monospace;font-size:10.5px;color:var(--ink-soft)}
+.picks{display:grid;gap:18px}
+.pick{display:grid;grid-template-columns:300px 1fr;background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+@media(max-width:820px){.pick{grid-template-columns:1fr}}
+.pick-left{position:relative;padding:30px 22px;min-height:240px;background:linear-gradient(135deg,var(--accent),color-mix(in srgb,var(--accent) 60%,var(--c-purple)));color:#fff;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.pick-rank{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:clamp(100px,14vw,170px);line-height:0.85;opacity:0.92;letter-spacing:-0.05em}
+.pick-tk{font-family:"JetBrains Mono",monospace;font-size:11px;opacity:0.85;margin-bottom:4px}
+.pick-name{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:22px;line-height:1.05}
+.pick-score{display:inline-flex;align-items:center;gap:8px;margin-top:14px;background:rgba(255,255,255,0.18);padding:6px 12px;border-radius:99px;font-family:"JetBrains Mono",monospace;font-size:11px;border:1px solid rgba(255,255,255,0.3);align-self:flex-start}
+.pick-right{padding:26px}
+.pull{font-family:"Instrument Serif",serif;font-style:italic;font-size:19px;line-height:1.35;border-left:3px solid var(--accent);padding:4px 0 4px 14px;margin:0 0 14px}
+.pick-prose{font-size:13.5px;line-height:1.6;color:var(--ink-soft);margin-bottom:16px}
+.pick-2col{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:540px){.pick-2col{grid-template-columns:1fr}}
+.crl,.rkl{padding:12px;border-radius:10px}
+.crl{background:color-mix(in srgb,var(--c-green) 10%,transparent);border-left:3px solid var(--c-green)}
+.rkl{background:color-mix(in srgb,var(--c-red) 10%,transparent);border-left:3px solid var(--c-red)}
+.crl h4,.rkl h4{font-family:"JetBrains Mono",monospace;font-size:10px;text-transform:uppercase;margin:0 0 6px}
+.crl h4{color:var(--c-green)}.rkl h4{color:var(--c-red)}
+.crl ul,.rkl ul{margin:0;padding-left:16px;font-size:12.5px;line-height:1.5}
+.no-bs{background:linear-gradient(135deg,color-mix(in srgb,var(--c-red) 12%,var(--card-soft)),var(--card-soft));border:1.5px solid color-mix(in srgb,var(--c-red) 30%,var(--line));border-radius:12px;padding:13px 16px;display:flex;gap:12px;align-items:center;margin-bottom:14px}
+.no-bs .x{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:16px;color:var(--c-red);background:color-mix(in srgb,var(--c-red) 18%,transparent);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;flex-shrink:0}
+.no-bs p{margin:0;font-size:13px;line-height:1.5}
+.scen-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:900px){.scen-grid{grid-template-columns:1fr}}
+.scen{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;border-top:5px solid var(--accent)}
+.scen-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.scen-icon{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:24px;color:var(--accent)}
+.scen-head h3{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:15px;margin:0}
+.scen-head .badge{margin-left:auto;font-family:"JetBrains Mono",monospace;font-size:10px;background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);padding:3px 8px;border-radius:99px;text-transform:uppercase}
+.scen .row{display:flex;justify-content:space-between;padding:6px 0;font-size:12.5px;border-bottom:1px dashed var(--line)}
+.scen .row:last-child{border-bottom:0}
+.scen .row .key{color:var(--ink-soft)}
+.scen .row b{font-family:"JetBrains Mono",monospace;font-weight:600}
+.rerate-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:760px){.rerate-grid{grid-template-columns:1fr}}
+.rerate{padding:18px;border-radius:14px;border:1px solid var(--line);background:var(--card)}
+.rerate.up{border-top:4px solid var(--c-green)}.rerate.dn{border-top:4px solid var(--c-red)}
+.rerate h3{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:14px;margin:0 0 10px}
+.rerate.up h3{color:var(--c-green)}.rerate.dn h3{color:var(--c-red)}
+.rerate ul{margin:0;padding-left:18px;font-size:12.5px;line-height:1.55}
+.cal{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:880px){.cal{grid-template-columns:1fr}}
+.col{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.col-head{background:var(--accent);color:#fff;padding:13px 16px}
+.col-eb{font-family:"JetBrains Mono",monospace;font-size:10px;opacity:0.85;text-transform:uppercase}
+.col-rng{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:17px;margin-top:2px}
+.col-body{padding:13px 16px}
+.evt{padding:10px 0;border-bottom:1px dashed var(--line)}
+.evt:last-child{border-bottom:0}
+.evt-d{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--accent);text-transform:uppercase;font-weight:600}
+.evt-t{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:14px;margin:3px 0 4px}
+.evt-x{font-size:12px;color:var(--ink-soft);line-height:1.5}
+.rr{position:relative;height:300px;background:linear-gradient(135deg,color-mix(in srgb,var(--c-red) 10%,transparent),color-mix(in srgb,var(--c-green) 10%,transparent));border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.rr::before{content:"";position:absolute;top:50%;left:0;right:0;height:1px;background:var(--line)}
+.rr::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:var(--line)}
+.rr-x{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-soft)}
+.rr-y{position:absolute;top:50%;left:14px;writing-mode:vertical-lr;font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-soft);transform:translateY(-50%) rotate(180deg)}
+.rr-pt{position:absolute;padding:6px 11px;border-radius:8px;font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:11px;color:#fff;transform:translate(-50%,-50%);box-shadow:0 6px 18px -6px rgba(0,0,0,0.4)}
+.rr-pt.divis{background:var(--c-blue);font-size:13px;padding:7px 13px}
+.bottom-line{background:linear-gradient(160deg,color-mix(in srgb,var(--c-blue) 8%,var(--card)),var(--card));border:1px solid var(--line);border-radius:18px;padding:28px}
+.bottom-line h3{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:22px;margin:0 0 6px}
+.bottom-line .lead{font-family:"Instrument Serif",serif;font-style:italic;font-size:17px;color:var(--ink-soft);margin-bottom:16px}
+.bottom-line p{font-size:14px;line-height:1.65;margin:0 0 12px}
+.watch-quarter{margin-top:14px;padding:14px 16px;background:var(--card-soft);border:1px dashed var(--line);border-radius:10px}
+.watch-quarter h4{font-family:"JetBrains Mono",monospace;font-size:11px;text-transform:uppercase;color:var(--c-blue);margin:0 0 6px}
+.watch-quarter ol{margin:0;padding-left:20px;font-size:13px}
+.excl{border:1.5px dashed var(--line);border-radius:14px;padding:20px}
+.excl ul{margin:0;padding-left:0;list-style:none}
+.excl li{padding:8px 0;border-bottom:1px dashed var(--line);display:flex;gap:12px;align-items:flex-start;font-size:13px}
+.excl li:last-child{border-bottom:0}
+.excl li b{min-width:170px;font-family:"Bricolage Grotesque",sans-serif;font-weight:600}
+.excl li span{color:var(--ink-soft)}
+.foot-final{margin-top:54px;padding:32px 0 26px;border-top:1px solid var(--line)}
+.foot-verify{background:color-mix(in srgb,var(--c-blue) 8%,var(--card-soft));border:1px solid color-mix(in srgb,var(--c-blue) 26%,var(--line));border-radius:14px;padding:16px 20px;margin-bottom:22px;display:flex;gap:14px;align-items:flex-start}
+.foot-verify .icon{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:22px;color:var(--c-blue);flex-shrink:0}
+.foot-verify h4{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:14px;margin:0 0 6px}
+.foot-verify p{font-size:13px;line-height:1.55;margin:0 0 6px;color:var(--ink-soft)}
+.foot-verify p b{font-family:"JetBrains Mono",monospace;font-weight:600;background:color-mix(in srgb,var(--c-blue) 18%,transparent);padding:1px 5px;border-radius:5px;color:var(--ink)}
+.foot-verify .lead-only{font-size:12px;color:var(--ink-soft);font-style:italic;margin-top:6px}
+.cite-block{display:grid;grid-template-columns:1fr 1fr;gap:22px;margin-bottom:22px}
+@media(max-width:760px){.cite-block{grid-template-columns:1fr}}
+.cite-col h4{font-family:"JetBrains Mono",monospace;font-size:10.5px;text-transform:uppercase;color:var(--ink-soft);margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.cite-col ul{margin:0;padding-left:0;list-style:none}
+.cite-col li{padding:5px 0;font-size:12px}
+.cite-col li a{color:var(--c-blue);text-decoration:none}
+.cite-col .src{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-soft);margin-right:6px}
+.normal-guy{margin-top:16px;text-align:center;padding:20px 18px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.normal-guy .ng-mark{font-family:"Bricolage Grotesque",sans-serif;font-weight:800;font-size:22px;background:linear-gradient(135deg,var(--c-blue),var(--c-purple));-webkit-background-clip:text;background-clip:text;color:transparent}
+.normal-guy .ng-mark .it{font-family:"Instrument Serif",serif;font-style:italic;font-weight:400}
+.normal-guy .ng-tag{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-soft);margin-top:4px}
+.normal-guy .ng-line{font-size:13px;color:var(--ink-soft);margin-top:10px;line-height:1.55;max-width:560px;margin-left:auto;margin-right:auto}
+.normal-guy .em{font-family:"Instrument Serif",serif;font-style:italic;color:var(--c-purple)}
+.foot-meta{text-align:center;font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-soft);margin-top:16px}
+.s-blue{--accent:var(--c-blue)}.s-purple{--accent:var(--c-purple)}.s-cyan{--accent:var(--c-cyan)}.s-orange{--accent:var(--c-orange)}.s-green{--accent:var(--c-green)}.s-pink{--accent:var(--c-pink)}.s-amber{--accent:var(--c-amber)}.s-red{--accent:var(--c-red)}
+.src{display:inline-flex;align-items:center;gap:4px;font-family:"JetBrains Mono",monospace;font-size:9.5px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;padding:2px 6px;border-radius:4px;border:1px solid transparent;vertical-align:middle;line-height:1.2;margin-left:6px}
+.src-rep{color:#0e8047;background:color-mix(in srgb,var(--c-green) 14%,transparent);border-color:color-mix(in srgb,var(--c-green) 30%,transparent)}
+.src-live{color:#1e58c8;background:color-mix(in srgb,var(--c-blue) 14%,transparent);border-color:color-mix(in srgb,var(--c-blue) 30%,transparent)}
+.src-gui{color:#6d2cc7;background:color-mix(in srgb,var(--c-purple) 14%,transparent);border-color:color-mix(in srgb,var(--c-purple) 30%,transparent)}
+.src-est{color:#b75e08;background:color-mix(in srgb,var(--c-amber) 16%,transparent);border-color:color-mix(in srgb,var(--c-amber) 32%,transparent)}
+.src-asm{color:#c33333;background:color-mix(in srgb,var(--c-red) 12%,transparent);border-color:color-mix(in srgb,var(--c-red) 28%,transparent)}
+:root[data-theme="dark"] .src-rep{color:#4ade80}:root[data-theme="dark"] .src-live{color:#60a5fa}:root[data-theme="dark"] .src-gui{color:#a78bfa}:root[data-theme="dark"] .src-est{color:#fbbf24}:root[data-theme="dark"] .src-asm{color:#f87171}
+.fresh{display:inline-flex;align-items:center;gap:4px;font-family:"JetBrains Mono",monospace;font-size:9.5px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;padding:2px 7px;border-radius:99px;border:1px solid var(--line);background:var(--card-soft);color:var(--ink-soft);margin-left:8px;vertical-align:middle}
+.fresh::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.fresh-live{color:var(--c-blue);border-color:color-mix(in srgb,var(--c-blue) 30%,transparent)}
+.fresh-q{color:var(--c-amber);border-color:color-mix(in srgb,var(--c-amber) 30%,transparent)}
+.fresh-a{color:var(--c-purple);border-color:color-mix(in srgb,var(--c-purple) 30%,transparent)}
+.fresh-s{color:var(--c-cyan);border-color:color-mix(in srgb,var(--c-cyan) 30%,transparent)}
+.cmp{display:inline-flex;align-items:center;font-family:"JetBrains Mono",monospace;font-size:9.5px;font-weight:600;text-transform:uppercase;letter-spacing:0.05em;padding:2px 7px;border-radius:99px;border:1px solid var(--line);background:var(--card-soft);color:var(--ink-soft);margin-left:6px;vertical-align:middle}
+.cmp-direct{color:var(--c-green);border-color:color-mix(in srgb,var(--c-green) 30%,transparent)}
+.cmp-adjacent{color:var(--c-cyan);border-color:color-mix(in srgb,var(--c-cyan) 30%,transparent)}
+.cmp-global{color:var(--c-blue);border-color:color-mix(in srgb,var(--c-blue) 30%,transparent)}
+.cmp-distressed{color:var(--c-red);border-color:color-mix(in srgb,var(--c-red) 30%,transparent)}
+.cmp-unlisted{color:var(--c-amber);border-color:color-mix(in srgb,var(--c-amber) 30%,transparent)}
+.cmp-relevant{color:var(--c-purple);border-color:color-mix(in srgb,var(--c-purple) 30%,transparent)}
+.vcl{display:inline-block;font-family:"JetBrains Mono",monospace;font-size:9.5px;font-weight:600;text-transform:uppercase;letter-spacing:0.04em;padding:2px 6px;border-radius:4px;margin-right:4px;margin-top:4px;border:1px solid var(--line);background:var(--card-soft);color:var(--ink-soft)}
+.vcl-owned{color:var(--c-green);border-color:color-mix(in srgb,var(--c-green) 30%,transparent)}
+.vcl-bought{color:var(--c-orange);border-color:color-mix(in srgb,var(--c-orange) 30%,transparent)}
+.vcl-imp{color:var(--c-red);border-color:color-mix(in srgb,var(--c-red) 30%,transparent)}
+.vcl-reg{color:var(--c-purple);border-color:color-mix(in srgb,var(--c-purple) 30%,transparent)}
+.vcl-cmd{color:var(--c-amber);border-color:color-mix(in srgb,var(--c-amber) 30%,transparent)}
+.vcl-hi{color:var(--c-blue);border-color:color-mix(in srgb,var(--c-blue) 30%,transparent)}
+.vcl-lo{color:var(--ink-soft);border-color:var(--line)}
+.vcl-wc{color:var(--c-pink);border-color:color-mix(in srgb,var(--c-pink) 30%,transparent)}
+.vcl-cust{color:var(--c-cyan);border-color:color-mix(in srgb,var(--c-cyan) 30%,transparent)}
+.chart-label{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-soft);margin-top:8px;line-height:1.4;border-top:1px dashed var(--line);padding-top:8px;display:flex;flex-wrap:wrap;gap:10px}
+.chart-label span{display:inline-flex;gap:4px}
+.chart-label b{color:var(--ink);font-weight:600}
+.input-dep, .price-ladder, .ebitda-bridge{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:18px;overflow-x:auto}
+.input-dep h3, .price-ladder h3, .ebitda-bridge h3{font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:15px;margin:0 0 12px;display:flex;align-items:center;gap:8px}
+.input-dep table, .price-ladder table, .ebitda-bridge table{width:100%;border-collapse:collapse;font-size:12.5px}
+.input-dep th, .price-ladder th, .ebitda-bridge th{font-family:"JetBrains Mono",monospace;font-size:10px;text-transform:uppercase;color:var(--ink-soft);text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);font-weight:600}
+.input-dep td, .price-ladder td, .ebitda-bridge td{padding:9px 8px;border-bottom:1px dashed var(--line);vertical-align:top}
+.input-dep tr:last-child td, .price-ladder tr:last-child td, .ebitda-bridge tr:last-child td{border-bottom:0}
+.input-dep .delta-up{color:var(--c-red);font-weight:600}
+.input-dep .delta-dn{color:var(--c-green);font-weight:600}
+.ledger-block, .contradictions-block{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-top:18px;overflow:hidden}
+.ledger-block summary, .contradictions-block summary{cursor:pointer;padding:16px 20px;font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:15px;display:flex;align-items:center;gap:10px;list-style:none;background:var(--card-soft);border-bottom:1px solid transparent}
+.ledger-block[open] summary, .contradictions-block[open] summary{border-bottom-color:var(--line)}
+.ledger-block summary::-webkit-details-marker, .contradictions-block summary::-webkit-details-marker{display:none}
+.ledger-block summary::after, .contradictions-block summary::after{content:"+";margin-left:auto;font-family:"JetBrains Mono",monospace;font-weight:400;font-size:18px;color:var(--ink-soft)}
+.ledger-block[open] summary::after, .contradictions-block[open] summary::after{content:"−"}
+.ledger-block .body, .contradictions-block .body{padding:18px 20px;overflow-x:auto}
+.ledger-block table, .contradictions-block table{width:100%;border-collapse:collapse;font-size:12.5px}
+.ledger-block th, .contradictions-block th{font-family:"JetBrains Mono",monospace;font-size:10px;text-transform:uppercase;color:var(--ink-soft);text-align:left;padding:8px 8px;border-bottom:1px solid var(--line);font-weight:600}
+.ledger-block td, .contradictions-block td{padding:9px 8px;border-bottom:1px dashed var(--line);vertical-align:top}
+.conf{font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:600;text-transform:uppercase;padding:2px 6px;border-radius:4px}
+.conf-h{color:var(--c-green);background:color-mix(in srgb,var(--c-green) 12%,transparent)}
+.conf-m{color:var(--c-amber);background:color-mix(in srgb,var(--c-amber) 14%,transparent)}
+.conf-l{color:var(--c-orange);background:color-mix(in srgb,var(--c-orange) 14%,transparent)}
+.conf-asm{color:var(--c-red);background:color-mix(in srgb,var(--c-red) 12%,transparent)}
+.offline-notice{display:none;background:color-mix(in srgb,var(--c-amber) 12%,var(--card-soft));border:1px solid color-mix(in srgb,var(--c-amber) 32%,var(--line));border-radius:10px;padding:10px 14px;margin:14px 0;font-size:12.5px;color:var(--ink);font-family:"DM Sans",sans-serif}
+.offline-notice.show{display:block}
+.offline-notice b{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:0.05em}
+.oe-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:14px 0}
+.oe-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.oe-card h4{margin:0 0 10px 0;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft)}
+.oe-row{display:flex;justify-content:space-between;border-bottom:1px dashed var(--line);padding:6px 0;font-size:13.5px}
+.oe-row:last-child{border-bottom:0}
+.oe-row .key{color:var(--ink-soft)}
+.oe-row b{font-weight:700}
+.verdict-pill{display:inline-block;padding:5px 10px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.v-green{background:color-mix(in srgb,var(--c-green) 18%,var(--card-soft));color:#0c6b2c;border:1px solid color-mix(in srgb,var(--c-green) 40%,var(--line))}
+.v-amber{background:color-mix(in srgb,var(--c-amber) 18%,var(--card-soft));color:#7a4f00;border:1px solid color-mix(in srgb,var(--c-amber) 40%,var(--line))}
+.v-red{background:color-mix(in srgb,var(--c-orange) 22%,var(--card-soft));color:#a72100;border:1px solid color-mix(in srgb,var(--c-orange) 50%,var(--line))}
+.v-blue{background:color-mix(in srgb,var(--c-blue) 18%,var(--card-soft));color:#0c4ea8;border:1px solid color-mix(in srgb,var(--c-blue) 40%,var(--line))}
+.v-grey{background:var(--card-soft);color:var(--ink-soft);border:1px solid var(--line)}
+.heatmap{display:grid;gap:4px;margin-top:12px}
+.heatmap .hr{display:grid;grid-template-columns:140px repeat(8,1fr);gap:4px}
+.heatmap .hh{font-size:11px;color:var(--ink-soft);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.heatmap .hc{padding:8px 4px;border-radius:6px;font-size:12px;font-weight:600;text-align:center}
+.heatmap .hc.h-good{background:color-mix(in srgb,var(--c-green) 30%,var(--card));color:#0c6b2c}
+.heatmap .hc.h-mid{background:color-mix(in srgb,var(--c-amber) 30%,var(--card));color:#7a4f00}
+.heatmap .hc.h-bad{background:color-mix(in srgb,var(--c-orange) 30%,var(--card));color:#a72100}
+.heatmap .hc.h-flat{background:var(--card-soft);color:var(--ink-soft)}
+.heatmap .hc.h-strong{background:color-mix(in srgb,var(--c-green) 50%,var(--card));color:#063d18}
+.heatmap .label{padding:8px 4px;font-size:12px;color:var(--ink);font-weight:600}
+.score-bar{display:grid;grid-template-columns:repeat(10,1fr);gap:3px;margin-top:8px}
+.score-bar .seg{height:14px;border-radius:3px;background:var(--card-soft);border:1px solid var(--line)}
+.score-bar .seg.on{background:linear-gradient(90deg,var(--c-orange),var(--c-amber),var(--c-green));border-color:transparent}
+.gantt{display:grid;gap:10px;margin-top:12px}
+.gantt .grow{display:grid;grid-template-columns:220px 1fr;gap:10px;align-items:center}
+.gantt .gname{font-size:13px;font-weight:600}
+.gantt .gtrack{position:relative;height:26px;background:var(--card-soft);border:1px solid var(--line);border-radius:8px;overflow:visible}
+.gantt .gbar{position:absolute;top:0;bottom:0;border-radius:6px;display:flex;align-items:center;padding:0 10px;color:#fff;font-size:11px;font-weight:700;letter-spacing:.04em;white-space:nowrap;overflow:visible;min-width:60px;box-shadow:0 1px 0 rgba(0,0,0,0.08)}
+.gantt .gbar.s-track{background:var(--c-green)}
+.gantt .gbar.s-delay{background:var(--c-amber);color:#3b2700}
+.gantt .gbar.s-cancel{background:var(--c-orange)}
+.gantt .gbar.s-done{background:var(--c-blue)}
+.gantt .gbar.s-soon{background:var(--c-purple)}
+.proj-table table,.capex-table table{width:100%;border-collapse:separate;border-spacing:0;font-size:12.5px}
+.proj-table th,.capex-table th{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);background:var(--card-soft)}
+.proj-table td,.capex-table td{padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+.proj-table tr:last-child td,.capex-table tr:last-child td{border-bottom:0}
+.tag{display:inline-block;padding:2px 7px;border-radius:6px;font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.tag-green{background:color-mix(in srgb,var(--c-green) 18%,var(--card-soft));color:#0c6b2c}
+.tag-amber{background:color-mix(in srgb,var(--c-amber) 22%,var(--card-soft));color:#7a4f00}
+.tag-red{background:color-mix(in srgb,var(--c-orange) 22%,var(--card-soft));color:#a72100}
+.tag-blue{background:color-mix(in srgb,var(--c-blue) 18%,var(--card-soft));color:#0c4ea8}
+.tag-grey{background:var(--card-soft);color:var(--ink-soft);border:1px solid var(--line)}
+.band-strip{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:12px 0 4px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.band-strip > div{padding:8px;border-radius:8px;text-align:center}
+.band-strip .b-weak{background:color-mix(in srgb,var(--c-orange) 25%,var(--card));color:#a72100}
+.band-strip .b-mod{background:color-mix(in srgb,var(--c-amber) 25%,var(--card));color:#7a4f00}
+.band-strip .b-heal{background:color-mix(in srgb,var(--c-green) 25%,var(--card));color:#0c6b2c}
+.band-strip .b-strong{background:color-mix(in srgb,var(--c-green) 45%,var(--card));color:#063d18}
+.band-strip .b-cap{background:color-mix(in srgb,var(--c-blue) 25%,var(--card));color:#0c4ea8}
+.business-call{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin-top:18px}
+.business-call .bc-pill{font-size:14px;padding:10px 18px;border-radius:999px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;flex-shrink:0}
+.business-call .bc-text{font-size:13.5px;color:var(--ink);line-height:1.5}
+.kv-row .src,.kv-row .fresh{margin-left:4px}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="tb-inner">
+<div class="brand"><div class="brand-mark">★</div><div><div class="brand-name">Stock Research / Editorial</div><div class="brand-meta">v0.3.1 · tax-flag added · normal-guy</div></div></div>
+<nav class="tb-nav"><a href="#hero">Top</a><a href="#scorecard">Score</a><a href="#chain">Chain</a><a href="#industry">Industry</a><a href="#govt">Govt</a><a href="#fins">Fins</a><a href="#dsmm">D-S</a><a href="#cost">Cost</a><a href="#cap">Cap</a><a href="#pipe">Pipeline</a><a href="#capx">Capex</a><a href="#lb">Peers</a><a href="#picks">Picks</a><a href="#scen">Scen</a><a href="#bottom">Summary</a></nav>
+<button class="theme-btn" id="theme-toggle" aria-label="Toggle theme">
+<svg class="moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/></svg>
+<svg class="sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+</button>
+</div></header>
+
+<div class="wrap">
+<div id="offline-notice" class="offline-notice">
+<b>OFFLINE NOTICE &middot;</b> One or more external CDN dependencies (Google Fonts or Chart.js) failed to load. Charts may not render and fonts will fall back to system defaults. Text content is still readable.
+</div>
+
+<section id="hero" class="hero">
+<div class="eyebrow"><span class="dot"></span>NSE: DIVISLAB &middot; BSE: 532488 &middot; CONS &middot; 9 MAY 2026</div>
+<h1 class="hero-headline">The <span class="a">CDMO</span><br>that doesn't<br>chase <span class="serif-italic" style="color:var(--c-purple)">price</span>, only <span class="c">scale</span>.</h1>
+<p class="hero-sub">Divi's Laboratories &mdash; 35-year-old API + custom-synthesis manufacturer in Hyderabad &mdash; is in the middle of its biggest capex cycle ever: three innovator-CDMO molecules toward CY27 commercial launch, dedicated GLP-1 peptide blocks, Unit-3 Kakinada Phase-1 live, Phase-2 under evaluation. 12 of top 20 global pharma are 10+ year customers.</p>
+<div class="hero-meta" style="background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:12px">
+<div style="font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--c-blue);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px;font-weight:700"><span class="fresh fresh-live" style="margin-left:0">live market data &middot; not refreshed in real-time</span></div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 14px;font-size:12px">
+<div><b style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:14px">&#8377;6,692</b> &nbsp;CMP<br><span style="color:var(--ink-soft);font-size:10.5px;font-family:'JetBrains Mono',monospace">Tickertape, NSE close 8 May 2026</span></div>
+<div><b style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:14px">&#8377;1,77,539 Cr</b> &nbsp;MCap<br><span style="color:var(--ink-soft);font-size:10.5px;font-family:'JetBrains Mono',monospace">Tickertape derived 8 May 2026</span></div>
+<div><b style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:14px">71.7&times;</b> &nbsp;P/E TTM<br><span style="color:var(--ink-soft);font-size:10.5px;font-family:'JetBrains Mono',monospace">Tickertape 8 May 2026 &middot; Trendlyne shows 78.8&times; (window diff)</span></div>
+<div><b style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:14px">~46.8&times;</b> &nbsp;EV/EBITDA<br><span style="color:var(--ink-soft);font-size:10.5px;font-family:'JetBrains Mono',monospace">GuruFocus current snapshot</span></div>
+<div><b style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:14px">&#8377;7,072 / &#8377;5,637</b> &nbsp;52W H/L<br><span style="color:var(--ink-soft);font-size:10.5px;font-family:'JetBrains Mono',monospace">Tickertape 52W as of 8 May 2026</span></div>
+<div><b style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:14px">20.4% / 15.4%</b> &nbsp;ROCE / ROE FY25<br><span style="color:var(--ink-soft);font-size:10.5px;font-family:'JetBrains Mono',monospace">Screener consolidated &middot; AR FY25 audited</span></div>
+<div><b style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:14px">0.47%</b> &nbsp;Div Yield<br><span style="color:var(--ink-soft);font-size:10.5px;font-family:'JetBrains Mono',monospace">Trendlyne / Tickertape 8 May 2026</span></div>
+</div>
+<div style="font-size:11px;color:var(--ink-soft);margin-top:10px;border-top:1px dashed var(--line);padding-top:8px;line-height:1.5"><b>Caveat:</b> CMP, MCap and P/E are <b>live aggregator-derived</b>; ROCE/ROE/Sales-history are <b>Screener-cross-checked against AR FY25</b>. Different metrics carry different sources &mdash; do not assume a single feed.</div>
+</div>
+<div class="hero-stats">
+<div class="stat" style="--accent:var(--c-blue)"><div class="lbl">Q3 FY26 Total Income</div><div class="num">&#8377;2,692 Cr<span class="src src-rep" title="Reported in Q3 FY26 result release">REP</span></div><div class="desc">+12.1% YoY &middot; OPM 34% &middot; Material cons 36.3% (was 39.8%)</div></div>
+<div class="stat" style="--accent:var(--c-orange)"><div class="lbl">9M FY26 PAT</div><div class="num">&#8377;1,817 Cr<span class="src src-rep">REP</span></div><div class="desc">+18.8% YoY &middot; CC growth 8.6% &middot; before &#8377;74 Cr labour-code one-off</div></div>
+<div class="stat" style="--accent:var(--c-green)"><div class="lbl">Cash war chest (Dec 25)</div><div class="num">&#8377;3,686 Cr<span class="src src-rep">REP</span></div><div class="desc">Net cash &middot; gearing 0.02&times; &middot; CARE AA+ Stable</div></div>
+<div class="stat" style="--accent:var(--c-pink)"><div class="lbl">Capex in flight</div><div class="num">&#8377;2,394 Cr<span class="src src-rep">REP</span></div><div class="desc">CWIP Dec 25 &middot; FY26 capex spend &gt;&#8377;2,000 Cr &middot; 3 dedicated CS lines</div></div>
+</div>
+</section>
+
+<section id="scorecard">
+<div class="sec-title-row"><div class="sec-eyebrow">A / Quick Scorecard</div><h2 class="sec-title">Five lenses, <em>five scores</em>.</h2></div>
+<div class="score-grid">
+<div class="score s-orange" style="--v:8"><div class="ring"><div class="inner">8</div></div><div class="lbl">Moat</div><div class="desc">CDMO trust + 12 of top 20 customers, backward-integration via Unit 3</div></div>
+<div class="score s-green" style="--v:9"><div class="ring"><div class="inner">9</div></div><div class="lbl">Balance Sheet</div><div class="desc">Net cash, &#8377;4 Cr borrowings, current ratio 4.76&times;</div></div>
+<div class="score s-blue" style="--v:7"><div class="ring"><div class="inner">7</div></div><div class="lbl">Growth Visibility</div><div class="desc">3 dedicated CS lines + GLP-1 + nutra ramp; CY27 step-up</div></div>
+<div class="score s-purple" style="--v:6"><div class="ring"><div class="inner">6</div></div><div class="lbl">Walk-the-Talk</div><div class="desc">Capex on schedule; FY26 capex exceeded &#8377;1,900 Cr guide; CS timing tightened</div></div>
+<div class="score s-amber" style="--v:4"><div class="ring"><div class="inner">4</div></div><div class="lbl">Valuation Comfort</div><div class="desc">P/E 71.7&times; &middot; rich vs FY25 PAT growth +37% &middot; priced for CY27 ramp</div></div>
+</div>
+<p style="font-size:11.5px;color:var(--ink-soft);margin-top:10px;font-family:'JetBrains Mono',monospace"><b>Score basis:</b> editorial assumption &middot; 0&ndash;10 scale &middot; not a buy/sell rating</p>
+</section>
+
+<section id="setup">
+<div class="sec-title-row"><div class="sec-eyebrow">01 / Setup</div><h2 class="sec-title">What Divi's <em>actually</em> is.</h2></div>
+<div class="setup">
+<div class="dropcap">
+<p>Divi's Laboratories is India's largest pure-play CDMO + generic API manufacturer, working with 12 of the world's top 20 innovator pharma companies for 10+ years on Custom Synthesis (CS), and producing 30 large-volume generic APIs at 100s&ndash;1,000s of tonnes/year for 100+ countries. Three plants: <span class="vcl vcl-owned">Unit-1 Choutuppal, Telangana</span>, <span class="vcl vcl-owned">Unit-2 Visakhapatnam, AP</span>, <span class="vcl vcl-owned">Unit-3 Kakinada, AP</span> (Phase-1 commercial Jan 2025).</p>
+<p>The model is <em>asymmetric</em>: CS is high-margin, sticky, multi-year (innovator products in Phase II/III/launch &mdash; once Divi's qualifies a process, the customer rarely switches). Generics are commoditised &mdash; Chinese price competition keeps value subdued even when volumes grow. Product mix Q3 FY26: <b>57% CS / 43% generics</b><span class="src src-rep">REP</span> &mdash; the CS share has steadily risen from ~50% pre-COVID, lifting blended margin.</p>
+<p>The current cycle is the largest in Divi's history. Three dedicated CS facilities (announced 2024 via SEBI intimations) are designed for one specific molecule each, capex &gt;&#8377;2,000 Cr in FY26 alone, with commercial volumes starting <b>Q3&ndash;Q4 calendar 2027</b> per management on Q3 FY26 concall. Plus a dedicated peptide block (multiple SPPS reactors) for an innovator GLP-1 customer. Plus Unit-3 Kakinada Phase-2 (4 production blocks) under evaluation.</p>
+</div>
+<div class="kv">
+<div class="kv-title">Key numbers</div>
+<div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--ink-soft);margin-bottom:8px;line-height:1.5"><b>Live market</b> &mdash; Tickertape NSE close, 8 May 2026 &middot; <b>Reported</b> &mdash; Q3 FY26 concall 11 Feb 2026 + AR FY25</div>
+<div class="kv-row"><span class="key">CMP <span class="fresh fresh-live">live</span></span><b>&#8377;6,692<span class="src src-live">LIVE</span></b></div>
+<div class="kv-row"><span class="key">Market cap <span class="fresh fresh-live">live</span></span><b>&#8377;1,77,539 Cr<span class="src src-live">LIVE</span></b></div>
+<div class="kv-row"><span class="key">P/E (TTM) <span class="fresh fresh-live">live</span></span><b>71.7&times;<span class="src src-live">LIVE</span></b></div>
+<div class="kv-row"><span class="key">P/B <span class="fresh fresh-live">live</span></span><b>11.5&times;<span class="src src-live">LIVE</span></b></div>
+<div class="kv-row"><span class="key">EV/EBITDA <span class="fresh fresh-live">live</span></span><b>~46.8&times;<span class="src src-live">LIVE</span></b></div>
+<div class="kv-row"><span class="key">ROCE / ROE FY25 <span class="fresh fresh-a">annual</span></span><b>20.4% / 15.4%<span class="src src-rep">REP</span></b></div>
+<div class="kv-row"><span class="key">FY25 Sales / PAT <span class="fresh fresh-a">annual</span></span><b>&#8377;9,360 / &#8377;2,191 Cr<span class="src src-rep">REP</span></b></div>
+<div class="kv-row"><span class="key">TTM Sales / PAT <span class="fresh fresh-q">quarterly</span></span><b>&#8377;10,314 / &#8377;2,479 Cr<span class="src src-rep">REP</span></b></div>
+<div class="kv-row"><span class="key">Borrowings (Sep 25) <span class="fresh fresh-q">quarterly</span></span><b>&#8377;90 Cr<span class="src src-rep">REP</span></b></div>
+<div class="kv-row"><span class="key">Cash &amp; equiv (Dec 25) <span class="fresh fresh-q">quarterly</span></span><b>&#8377;3,686 Cr<span class="src src-rep">REP</span></b></div>
+<div class="kv-row"><span class="key">CWIP Dec 25 <span class="fresh fresh-q">quarterly</span></span><b>&#8377;2,394 Cr<span class="src src-rep">REP</span></b></div>
+<div class="kv-row"><span class="key">Promoter / pledge <span class="fresh fresh-q">quarterly</span></span><b>51.88% / 0%<span class="src src-rep">REP</span></b></div>
+<div class="kv-row"><span class="key">5Y PAT CAGR <span class="fresh fresh-a">annual</span></span><b>10%<span class="src src-rep">REP</span></b></div>
+</div>
+</div>
+<p style="font-size:11.5px;color:var(--ink-soft);margin-top:14px;font-family:'JetBrains Mono',monospace"><b>Source map (do not assume single feed):</b> CMP / MCap / P/E / EV-EBITDA / 52W are <b>Tickertape (NSE close 8 May 2026)</b>. Sales / PAT / OPM / ROCE / ROE history is <b>Screener consolidated cross-checked vs AR FY25 audited</b>. Q3 FY26 quarterly numbers are <b>Q3 FY26 result release + concall transcript 11 Feb 2026</b>. Each tile carries its own freshness badge.</p>
+</section>
+
+<section id="changed">
+<div class="sec-title-row"><div class="sec-eyebrow">02 / What changed</div><h2 class="sec-title">Net change <em>this quarter</em>.</h2></div>
+<div class="charts-grid">
+<div class="netchange">
+<h3>Improved <span class="fresh fresh-q">quarterly</span></h3>
+<ul>
+<li><b>Material consumption</b> down to <b>36.3% of sales</b><span class="src src-rep">REP</span> in Q3 FY26 vs 39.8% in Q3 FY25 &mdash; biggest single driver of margin expansion. Management cites product mix (CS share higher) and Unit-3 backward integration of intermediates.</li>
+<li><b>9M FY26 PBT before exceptional &#8377;2,499 Cr</b><span class="src src-rep">REP</span> &mdash; up 21.8% YoY (vs &#8377;2,052 Cr).</li>
+<li><b>Constant-currency growth 8.6%</b><span class="src src-rep">REP</span> for 9M FY26 (CFO commentary).</li>
+<li><b>USFDA Unit-1 Choutuppal cleared with zero 483s</b> Nov 2025<span class="src src-rep">REP</span> &mdash; general cGMP, regulatory air clear.</li>
+<li><b>Domestic supplier base now 78%</b> of procurement<span class="src src-rep">REP</span> &mdash; explicit hedge against China KSM disruption.</li>
+<li><b>FII holding 20.08% Dec 25</b><span class="src src-rep">REP</span> &mdash; up from 14.68% Mar 24, near 5-year high.</li>
+</ul>
+<h3>Watch / softened</h3>
+<ul>
+<li><b>Q3 FY26 PAT &#8377;583 Cr broadly flat YoY</b><span class="src src-rep">REP</span> &mdash; &#8377;589 Cr Q3 FY25 &mdash; entirely on the &#8377;74 Cr labour-codes exceptional. Excluding it, &#8377;641 Cr est<span class="src src-est">EST</span> &middot; +9% YoY.</li>
+<li><b>Generic pricing pressure persists</b> per Nilima Divi Q3 concall: "<i>generics, pricing pressures are still continuing &hellip; volume-wise good growth, value-wise doesn't reflect</i>"<span class="src src-rep">REP</span>.</li>
+<li><b>Hedging policy: none</b><span class="src src-rep">REP</span> &mdash; "we are not hedging &hellip; evaluating based on overall scenario"; INR depreciation a tailwind, but unhedged.</li>
+<li><b>Asset turnover FY25 = 1.19&times;</b><span class="src src-rep">REP</span> vs historical 1.5&ndash;1.8&times; &mdash; capex-heavy phase, ratio improves only when CS commercialises FY28&ndash;FY29.</li>
+<li><b>China withdrawal of export tax rebates</b> effective 1 Apr 2026<span class="src src-rep">REP</span> &mdash; on chemicals/inputs (not APIs directly); selective input cost pressure flagged by management.</li>
+</ul>
+<div class="what-it-means"><b>What it means &mdash; </b>Margin engine is firing on backward-integration + mix shift, not pricing. Generics still drag value growth. The big optionality &mdash; <span class="em">CS commercialisation in CY27</span> &mdash; remains the swing factor; nothing in Q3 changed the timeline.</div>
+</div>
+<div>
+<h3 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:15px;margin:0 0 10px">Recent timeline <span class="fresh fresh-q">quarterly</span></h3>
+<div class="timeline">
+<div class="tl-item green"><div class="tl-date">Nov 10&ndash;14 2025</div><div class="tl-title">USFDA Unit-1 Choutuppal &mdash; zero 483</div><div class="tl-desc">General cGMP inspection &middot; concluded clean. Removes regulatory overhang on the largest revenue plant.</div></div>
+<div class="tl-item">  <div class="tl-date">Nov 21 2025</div><div class="tl-title">Govt notifies 4 Labour Codes</div><div class="tl-desc">Wage redefinition triggers a one-time &#8377;74 Cr employee-benefit obligation, taken as exceptional Q3 FY26.</div></div>
+<div class="tl-item amber"><div class="tl-date">Dec 18 2025</div><div class="tl-title">US BIOSECURE Act enacted (NDAA)</div><div class="tl-desc">WuXi entities not yet listed; effective restrictions ~2027. Long-term tailwind for Indian CDMOs.</div></div>
+<div class="tl-item"><div class="tl-date">Jan 9 2026</div><div class="tl-title">China cancels VAT export rebates &mdash; 271 product list</div><div class="tl-desc">Effective 1 Apr 2026. APIs not explicitly named but upstream chemicals affected. Divis 78% domestic supplier base limits exposure.</div></div>
+<div class="tl-item green"><div class="tl-date">Feb 11 2026</div><div class="tl-title">Q3 FY26 results &amp; concall</div><div class="tl-desc">Total income &#8377;2,692 Cr (+12% YoY), PAT &#8377;583 Cr (flat YoY post-exceptional). 3 dedicated CS lines validated, CY27 ramp confirmed.</div></div>
+<div class="tl-item"><div class="tl-date">Mar 2026</div><div class="tl-title">Semaglutide India patent expiry</div><div class="tl-desc">Triggers ~50 Indian generic launches. Divi's positioned as innovator-CDMO (NOT generic API), so impact is via peptide CDMO demand, not direct erosion.</div></div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="chain">
+<div class="sec-title-row"><div class="sec-eyebrow">03 / Value Chain Map</div><h2 class="sec-title">Where Divi's <em>sits</em>.</h2></div>
+<div class="vcm">
+<div class="vc s-orange"><div class="vc-num">&#9851;</div><div class="vc-name">KSM &amp; Intermediates</div><div class="vc-pills"><span class="pill">78% domestic</span><span class="pill">Unit-3 BIO</span></div><div class="vc-players">Domestic vendors + select China &middot; Unit-3 Kakinada now backward-integrating intermediates for Unit-1/2</div><div style="margin-top:8px"><span class="vcl vcl-bought">BOUGHT</span><span class="vcl vcl-imp">PARTIAL IMPORT</span></div></div>
+<div class="vc s-amber"><div class="vc-num">&#9889;</div><div class="vc-name">Process &amp; Tech</div><div class="vc-pills"><span class="pill">Multipurpose blocks</span></div><div class="vc-players">Mechanochemistry, electrochemistry, automation, azide chemistry &middot; flexible blocks switchable between products</div><div style="margin-top:8px"><span class="vcl vcl-owned">OWNED IP</span><span class="vcl vcl-hi">HIGH-MARGIN</span></div></div>
+<div class="vc s-blue"><div class="vc-num">&#129514;</div><div class="vc-name">Manufacturing</div><div class="vc-pills"><span class="pill">3 units</span><span class="pill">~80% util</span></div><div class="vc-players">Unit-1 Choutuppal &middot; Unit-2 Vizag &middot; Unit-3 Kakinada Phase-1 live, Phase-2 evaluating</div><div style="margin-top:8px"><span class="vcl vcl-owned">OWNED</span><span class="vcl vcl-reg">USFDA / EU GMP</span></div></div>
+<div class="vc s-purple"><div class="vc-num">&#127760;</div><div class="vc-name">CS / API / Nutra Sales</div><div class="vc-pills"><span class="pill">~89% export</span><span class="pill">EU+US 73%</span></div><div class="vc-players">12 of top 20 global pharma &middot; 100+ countries &middot; nutraceutical 8% of revenue</div><div style="margin-top:8px"><span class="vcl vcl-cust">CUSTOMER-CONC</span><span class="vcl vcl-imp">USD-LINKED</span></div></div>
+<div class="vc s-green"><div class="vc-num">&#129528;</div><div class="vc-name">Innovator IP &amp; Patent Cycle</div><div class="vc-pills"><span class="pill">Phase II&ndash;launch</span><span class="pill">Late-life mgmt</span></div><div class="vc-players">3 buckets: develop-with-innovator &middot; secondary-source &middot; late-life-cycle. CDA-bound, multi-year</div><div style="margin-top:8px"><span class="vcl vcl-hi">HIGH-MARGIN</span><span class="vcl vcl-wc">WC-HEAVY (CCC 330d)</span></div></div>
+</div>
+<p style="font-size:13px;color:var(--ink-soft);margin-top:12px"><b>Where margin is made:</b> Custom Synthesis (57% of revenue Q3 FY26, structurally higher gross margin) &mdash; the innovator pays for reliability + EHS + scale, not for cheapest input. <b>Where risk sits:</b> generic APIs (43% &mdash; volume up, value flat under Chinese price competition); customer concentration (CDA prevents disclosure but innovator dependency is real); 89% export means USD/INR is a floating earnings driver and is unhedged.</p>
+</section>
+
+<section id="players">
+<div class="sec-title-row"><div class="sec-eyebrow">04 / Players within Divi's</div><h2 class="sec-title">The <em>three engines</em>.</h2></div>
+
+<div class="seg s-blue">
+<div class="seg-head"><div class="num">01</div><div class="name">Custom Synthesis (CS) &mdash; the moat engine</div><div class="desc">contracts not commodities</div>
+<div class="seg-mini"><div class="mt"><div class="l">Q3 mix</div><div class="v">57%</div></div><div class="mt"><div class="l">9M FY26 mix</div><div class="v">56%</div></div></div></div>
+<div class="seg-body">
+<div class="players">
+<div class="pl s-blue"><div class="pl-rank gold">1</div><div class="pl-tk">CS / Innovator-pharma CDMO</div><div class="pl-name">Divi's Laboratories &mdash; CS segment</div><div class="pl-thesis">12 of top 20 big-pharma &gt;10y. Multi-year confidentiality agreements. Three commercialisation phases: develop, secondary-source, late-life-cycle. Three dedicated facilities under construction. Peptide / GLP-1 dedicated block done.</div><div class="pl-tags"><span class="pl-tag acc">Patent IP</span><span class="pl-tag">Sticky</span><span class="pl-tag">Multi-year</span></div><div class="pl-grid"><div class="m"><div class="l">9M Rev</div><div class="v">~&#8377;4,525 Cr<span class="src src-est">EST</span></div></div><div class="m"><div class="l">Margin</div><div class="v">~38%<span class="src src-est">EST</span></div></div><div class="m"><div class="l">CY27 ramp</div><div class="v">3 dedicated<span class="src src-rep">REP</span></div></div></div></div>
+</div>
+<p style="font-size:12.5px;color:var(--ink-soft);margin-top:10px"><b>Why this works:</b> innovator pays for trust, not the lowest price. Process-validated suppliers don't get switched even when KSM cost moves. <b>Why it's risky:</b> CDA-bound &mdash; analysts cannot model molecule-by-molecule. Concentration risk is real but undisclosed.</p>
+</div>
+</div>
+
+<div class="seg s-orange">
+<div class="seg-head"><div class="num">02</div><div class="name">Generic APIs &mdash; the volume engine</div><div class="desc">price-competed, China-fronted</div>
+<div class="seg-mini"><div class="mt"><div class="l">Q3 mix</div><div class="v">43%</div></div><div class="mt"><div class="l">Vol growth</div><div class="v">healthy</div></div></div></div>
+<div class="seg-body">
+<div class="players">
+<div class="pl s-orange"><div class="pl-rank silver">2</div><div class="pl-tk">30 large-volume APIs &middot; 100+ countries</div><div class="pl-name">Divi's &mdash; Generic API segment</div><div class="pl-thesis">100s&ndash;1,000s of tonnes/yr. Strong backward integration via Unit-3. 10 more APIs in R&amp;D / pilot. Pricing pressure persists; volumes grew Q3 FY26 but value flat per CFO commentary.</div><div class="pl-tags"><span class="pl-tag acc">Volume</span><span class="pl-tag">China-competed</span><span class="pl-tag">Backward-int</span></div><div class="pl-grid"><div class="m"><div class="l">9M Rev</div><div class="v">~&#8377;3,556 Cr<span class="src src-est">EST</span></div></div><div class="m"><div class="l">Margin</div><div class="v">~22%<span class="src src-est">EST</span></div></div><div class="m"><div class="l">Volume growth</div><div class="v">positive<span class="src src-rep">REP</span></div></div></div></div>
+</div>
+<p style="font-size:12.5px;color:var(--ink-soft);margin-top:10px"><b>Quote &mdash;</b> Q3 FY26 concall, Nilima Divi: "<i>Generic space, the pricing pressures are still continuing &hellip; volume-wise we have had a good growth, but because of pricing pressure, value-wise it doesn't reflect.</i>"<span class="src src-rep">REP</span> &middot; Hopeful but not certain that China VAT-rebate withdrawal Apr 2026 lifts global generic API prices.</p>
+</div>
+</div>
+
+<div class="seg s-green">
+<div class="seg-head"><div class="num">03</div><div class="name">Nutraceuticals &mdash; the underdog engine</div><div class="desc">20 years &middot; carotenoids global</div>
+<div class="seg-mini"><div class="mt"><div class="l">Q3 Rev</div><div class="v">&#8377;214 Cr</div></div><div class="mt"><div class="l">9M YoY</div><div class="v">+22.6%</div></div></div></div>
+<div class="seg-body">
+<div class="players">
+<div class="pl s-green"><div class="pl-rank bronze">3</div><div class="pl-tk">Carotenoids &middot; supplements ingredients</div><div class="pl-name">Divi's Nutraceuticals &mdash; Vizag</div><div class="pl-thesis">20 years of operation. Active ingredients + finished forms (liquid, beadlet, powder). Customers: global food, dietary supplement, animal-feed makers. Capacity expansion in progress. Higher margin than generics but smaller share.</div><div class="pl-tags"><span class="pl-tag acc">High-mgn</span><span class="pl-tag">Niche</span><span class="pl-tag">Growing</span></div><div class="pl-grid"><div class="m"><div class="l">9M Rev</div><div class="v">&#8377;706 Cr</div></div><div class="m"><div class="l">Growth</div><div class="v">+22.6% YoY</div></div><div class="m"><div class="l">% of total</div><div class="v">~8%</div></div></div></div>
+</div>
+<p style="font-size:12.5px;color:var(--ink-soft);margin-top:10px"><b>Underrated angle &mdash;</b> growing fastest of the three segments &middot; capacity expansion already on. Small base but high-margin and de-correlated from US/EU pharma cycle.</p>
+</div>
+</div>
+<p style="font-size:11.5px;color:var(--ink-soft);margin-top:14px;font-family:'JetBrains Mono',monospace;background:var(--card-soft);border:1px dashed var(--line);border-radius:8px;padding:10px 14px"><b>Model note &middot;</b> Segment revenue split for CS vs Generic APIs is <b>derived from disclosed product-mix percentages applied to total revenue</b><span class="src src-est">EST</span>. Margins per segment are <b>author estimates</b><span class="src src-est">EST</span> &mdash; Divi's <b>does not publish segmental P&amp;L</b> beyond the CS / Generic / Nutra mix percentage and Nutra absolute revenue.</p>
+</section>
+
+<section id="industry">
+<div class="sec-title-row"><div class="sec-eyebrow">05 / Industry &amp; Sector</div><h2 class="sec-title">The global <em>CDMO &amp; API map</em>.</h2></div>
+<div style="background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;overflow-x:auto">
+<div style="display:flex;align-items:stretch;gap:8px;min-width:760px">
+<div style="flex:1;background:#fef3c7;border:2px solid #d97706;border-radius:10px;padding:14px;color:#1a1410">
+<div style="font-family:'JetBrains Mono',monospace;font-size:9.5px;font-weight:700;color:#d97706;text-transform:uppercase;letter-spacing:.06em">01</div>
+<div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:14px;margin-top:4px">Innovator R&amp;D</div>
+<div style="font-size:11.5px;line-height:1.5;color:#5b5145;margin-top:6px">US 60% &middot; EU 25% &middot; JP<br>Phase II / III / launch</div>
+</div>
+<div style="display:flex;align-items:center;color:var(--ink-soft);font-size:18px">&rarr;</div>
+<div style="flex:1.15;background:#dbeafe;border:2px solid #2563eb;border-radius:10px;padding:14px;color:#1a1410;position:relative">
+<div style="font-family:'JetBrains Mono',monospace;font-size:9.5px;font-weight:700;color:#2563eb;text-transform:uppercase;letter-spacing:.06em">02 &middot; Divi's plays here</div>
+<div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:14px;margin-top:4px">CDMO / Custom Synthesis</div>
+<div style="font-size:11.5px;line-height:1.5;color:#5b5145;margin-top:6px">Lonza &middot; WuXi (BIOSECURE risk) &middot; <b>Divi's</b><br>Cohance &middot; Syngene &middot; Piramal Pharma</div>
+</div>
+<div style="display:flex;align-items:center;color:var(--ink-soft);font-size:18px">&rarr;</div>
+<div style="flex:1.15;background:#ede9fe;border:2px solid #7c3aed;border-radius:10px;padding:14px;color:#1a1410;position:relative">
+<div style="font-family:'JetBrains Mono',monospace;font-size:9.5px;font-weight:700;color:#7c3aed;text-transform:uppercase;letter-spacing:.06em">03 &middot; Divi's plays here too</div>
+<div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:14px;margin-top:4px">Generic API mfg</div>
+<div style="font-size:11.5px;line-height:1.5;color:#5b5145;margin-top:6px">India ~8% &middot; China ~80%<br><b>Divi's</b> &middot; Laurus &middot; Aurobindo</div>
+</div>
+<div style="display:flex;align-items:center;color:var(--ink-soft);font-size:18px">&rarr;</div>
+<div style="flex:1;background:#dcfce7;border:2px solid #16a34a;border-radius:10px;padding:14px;color:#1a1410">
+<div style="font-family:'JetBrains Mono',monospace;font-size:9.5px;font-weight:700;color:#16a34a;text-transform:uppercase;letter-spacing:.06em">04</div>
+<div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:14px;margin-top:4px">Formulators</div>
+<div style="font-size:11.5px;line-height:1.5;color:#5b5145;margin-top:6px">Sun &middot; Cipla &middot; Lupin<br>Teva &middot; Sandoz &middot; Mylan</div>
+</div>
+<div style="display:flex;align-items:center;color:var(--ink-soft);font-size:18px">&rarr;</div>
+<div style="flex:1;background:#fce7f3;border:2px solid #db2777;border-radius:10px;padding:14px;color:#1a1410">
+<div style="font-family:'JetBrains Mono',monospace;font-size:9.5px;font-weight:700;color:#db2777;text-transform:uppercase;letter-spacing:.06em">05</div>
+<div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:14px;margin-top:4px">End markets</div>
+<div style="font-size:11.5px;line-height:1.5;color:#5b5145;margin-top:6px">US generic 30% &middot; ROW<br>India branded</div>
+</div>
+</div>
+<p style="font-size:10.5px;color:var(--ink-soft);margin-top:10px;font-family:'JetBrains Mono',monospace">Static value-chain map &middot; replaces a flaky Mermaid diagram &middot; box colours = node category &middot; Divi's sits at nodes 02 (CDMO) and 03 (generic API mfg).</p>
+</div>
+<p style="font-size:13px;color:var(--ink-soft);margin-top:10px"><b>Where Divi's plays:</b> top half (CDMO) is high-margin, IP-protected. Bottom half (generic API) is commoditised. <b>~80% of global generic API supply is China-origin</b><span class="src src-est">EST</span> (industry estimate, 2023&ndash;2024); India ~8% &mdash; the structural China-overdependence is what BIOSECURE Act + China VAT-rebate cuts may slowly correct.</p>
+<div class="kpi-grid" style="margin-top:14px">
+<div class="kpi green"><div class="l">Global CDMO TAM</div><div class="v">$190 Bn<span class="src src-est">EST</span></div></div>
+<div class="kpi blue"><div class="l">Indian peptide CDMO share</div><div class="v">~3% (~$80M)<span class="src src-est">EST</span></div></div>
+<div class="kpi amber"><div class="l">India peptide CDMO CAGR (5y)</div><div class="v">~14%<span class="src src-est">EST</span></div></div>
+<div class="kpi green"><div class="l">Global GLP-1 TAM 2030E</div><div class="v">~$150 Bn<span class="src src-est">EST</span></div></div>
+</div>
+<p style="font-size:11.5px;color:var(--ink-soft);margin-top:10px;font-family:'JetBrains Mono',monospace"><b>Sources:</b> Lonza FY24 results &middot; Business Standard 20 Jul 2025 (peptide CDMO outlook) &middot; Roots Analysis &middot; Industry estimates (BCG, McKinsey)</p>
+</section>
+
+<section id="china">
+<div class="sec-title-row"><div class="sec-eyebrow">06 / China Angle</div><h2 class="sec-title">What <em>China</em> is doing.</h2></div>
+<div class="china-flow">
+<div class="china-card s-red"><h4>What is China doing? &mdash; the facts</h4><ul>
+<li><b>Cancels VAT export rebates on 271 products</b><span class="src src-rep">REP</span> from <b>1 Apr 2026</b> &mdash; mostly chemicals, solar, ceramics, glass, batteries. <b>APIs and pharma intermediates are not explicitly in the 271-list</b>; upstream commodity chemicals are.</li>
+<li><b>Battery rebate cut</b> 9% &rarr; 6% Apr 2026 &middot; 6% &rarr; 0 Jan 2027 &mdash; signals broader rebate-tightening playbook, but pharma is not the headline target.</li>
+<li><b>BIOSECURE Act US</b><span class="src src-rep">REP</span> enacted 18 Dec 2025 in NDAA. <b>WuXi entities NOT named in current 1260H/OMB list</b>; final 2025 NDAA omitted explicit naming after earlier drafts had named them. Senate/House China Committee chairs requested DoD add WuXi on 18 Dec 2025 &mdash; <b>pending</b>. OMB must publish full list by Dec 2026; 60&ndash;90 day rules; effective restrictions <b>likely 2027 at earliest</b>.</li>
+<li><b>China still ~80% of global generic API supply</b><span class="src src-est">EST</span> &mdash; structural dependence remains; this does not reverse quickly.</li>
+</ul></div>
+<div class="china-card s-green"><h4>Net impact on Divi's &mdash; the <em>honest</em> read</h4>
+<div class="threat-bar"><span>Threat</span><span class="serif-italic" style="color:var(--c-purple)">&larr;&mdash;&mdash;&middot;&mdash;&mdash;&rarr;</span><span>Opportunity</span></div>
+<p style="font-size:13.5px;line-height:1.55;margin:8px 0"><b>Net: <span class="china-tag opp">Structural tailwind</span></b> with <span class="china-tag thr">Selective Cost Pressure</span> &mdash; <b>not an instant revenue shift.</b></p>
+<ul>
+<li><b>BIOSECURE = gradual, customer-by-customer, approval-dependent.</b> Order migration away from China-facing CDMOs will play out over <b>multiple quarters / years</b>, not next quarter. The benefit is from <b>diversification away</b> from China-facing CDMOs at the margin &mdash; Indian CDMOs (incl. Divi's, Cohance, Syngene, Piramal) are net beneficiaries, but each contract migration requires innovator approval and process re-validation. <b>Do not assume an instant revenue shift.</b></li>
+<li><b>China VAT rebate &ne; automatic API price recovery.</b> Per Nilima Divi Q3 FY26 concall: "<i>we are seeing this more from chemicals and the raw material point of view &hellip; intermediates and final APIs, we don't see that much of an effect</i>"<span class="src src-rep">REP</span>. So: <b>selective input-cost pressure on commodity chemicals is likely; API-level price recovery is a possibility, not a confirmed outcome.</b></li>
+<li><b>78% domestic supplier base</b><span class="src src-rep">REP</span> &mdash; Divi's is structurally less exposed than peers to China KSM disruption, but is not <i>immune</i>.</li>
+<li><b>Cost-side honest framing:</b> Nilima Divi Q3 directly &mdash; "<i>could result in selective pricing pressures over time</i>"<span class="src src-rep">REP</span>. Read as: chemicals up &rarr; raw cost up &rarr; possibly some pass-through, possibly absorbed.</li>
+</ul>
+</div>
+</div>
+</section>
+
+<section id="govt">
+<div class="sec-title-row"><div class="sec-eyebrow">07 / Indian Government Angle</div><h2 class="sec-title">Policy levers.</h2></div>
+<div class="policy-card">
+<div class="policy-row"><div class="head"><span class="pol-pill tw">Tailwind</span><h4>PLI for Bulk Drugs / KSMs</h4><span class="fresh fresh-s">structural</span></div><p>India targeting 25 new API facilities to reduce China dependence. Divi's not a primary PLI beneficiary (already an established producer), but ecosystem benefit on input cost.</p></div>
+<div class="policy-row"><div class="head"><span class="pol-pill tw">Tailwind</span><h4>India&ndash;EU FTA progress</h4><span class="fresh fresh-q">quarterly</span></div><p>Recent FTA progress flagged on Q3 concall. Europe is Divi's biggest export market with US (combined 73% of exports Q3 FY26<span class="src src-rep">REP</span>). Kiran Divi: "<i>too early for us to comment on that &mdash; just happened recently</i>"<span class="src src-rep">REP</span>.</p></div>
+<div class="policy-row"><div class="head"><span class="pol-pill wt">Watch</span><h4>4 Labour Codes &mdash; wage redefinition</h4><span class="fresh fresh-q">quarterly</span></div><p>Notified 21 Nov 2025. Triggered &#8377;74 Cr one-time exceptional in Q3 FY26<span class="src src-rep">REP</span> for employee benefit obligations. Recurring cost impact: minor (already reflected in run-rate).</p></div>
+<div class="policy-row"><div class="head"><span class="pol-pill neut">Neutral</span><h4>USFDA / EU GMP / WHO-GMP regulatory regime</h4><span class="fresh fresh-s">structural</span></div><p>Unit-1 Choutuppal cleared zero-483 Nov 2025. Unit-2 Vizag had 2017 warning letter (resolved Nov 2017). Unit-3 Kakinada not yet inspected by USFDA &mdash; will be triggered upon CS commercialisation in CY27.</p></div>
+<div class="policy-row"><div class="head"><span class="pol-pill neut">Neutral</span><h4>No price-control on exports</h4><span class="fresh fresh-s">structural</span></div><p>NPPA / DPCO price ceilings affect domestic formulations &mdash; Divi's is 89% export, only ~11% domestic, so DPCO impact is muted.</p></div>
+</div>
+</section>
+
+<section id="fins">
+<div class="sec-title-row"><div class="sec-eyebrow">08 / Financial Trends</div><h2 class="sec-title">The earnings <em>shape</em>.</h2></div>
+<div class="charts-grid">
+<div class="chart-card s-blue"><h3><span class="num">08</span>Revenue &amp; PAT trend <span class="fresh fresh-a">annual</span></h3><div class="chart-wrap tall"><canvas id="revPatChart"></canvas></div>
+<div class="chart-label">
+<span><b>Period:</b> FY21&ndash;FY25 actual<span class="src src-rep">REP</span> &middot; FY26E&ndash;FY28E base case<span class="src src-est">EST</span></span>
+<span><b>Source:</b> Annual reports + Screener consolidated</span>
+<span><b>Basis:</b> Consolidated &middot; &#8377; Cr</span>
+<span><b>Refreshed:</b> 6 Mar 2026 (Screener) + 11 Feb 2026 (concall)</span>
+</div>
+</div>
+<div class="chart-card s-purple"><h3><span class="num">08</span>Margin &middot; ROE &middot; ROCE <span class="fresh fresh-a">annual</span></h3><div class="chart-wrap tall"><canvas id="marginChart"></canvas></div>
+<div class="chart-label">
+<span><b>Period:</b> FY21&ndash;FY25 actual<span class="src src-rep">REP</span></span>
+<span><b>Source:</b> Screener consolidated ratios</span>
+<span><b>Basis:</b> Consolidated</span>
+<span><b>FY25:</b> ROCE 20.4% &middot; ROE 15.4%</span>
+</div>
+</div>
+</div>
+
+<div class="charts-grid" style="margin-top:18px">
+<div class="chart-card s-green"><h3><span class="num">08</span>Quarterly trend &mdash; revenue + PAT <span class="fresh fresh-q">quarterly</span></h3><div class="chart-wrap tall"><canvas id="qtrChart"></canvas></div>
+<div class="chart-label">
+<span><b>Period:</b> Dec 2022 &mdash; Dec 2025<span class="src src-rep">REP</span></span>
+<span><b>Source:</b> Screener consolidated quarterly</span>
+<span><b>Basis:</b> Consolidated &middot; &#8377; Cr</span>
+</div>
+</div>
+<div class="chart-card s-orange"><h3><span class="num">08</span>Working-capital cycle <span class="fresh fresh-a">annual</span></h3><div class="chart-wrap tall"><canvas id="wcChart"></canvas></div>
+<div class="chart-label">
+<span><b>Period:</b> FY21&ndash;FY25<span class="src src-rep">REP</span> &middot; CCC days</span>
+<span><b>Source:</b> Screener ratios</span>
+<span><b>Note:</b> 330 days FY25 &mdash; structurally elevated &middot; CDMO inventory buffer + 100+day debtor cycle</span>
+</div>
+</div>
+</div>
+
+<div class="sec-title-row" style="margin-top:30px"><div class="sec-eyebrow">08b / Pharma sector KPI grid</div><h2 class="sec-title">Pharma <em>KPI lens</em>.</h2></div>
+<div class="kpi-grid">
+<div class="kpi blue"><div class="l">Export share</div><div class="v">~89%<span class="src src-rep">REP</span></div></div>
+<div class="kpi blue"><div class="l">EU + US share of export</div><div class="v">~73% Q3<span class="src src-rep">REP</span></div></div>
+<div class="kpi green"><div class="l">CS / Generic mix Q3</div><div class="v">57 / 43<span class="src src-rep">REP</span></div></div>
+<div class="kpi green"><div class="l">Material cons % Q3</div><div class="v">36.3%<span class="src src-rep">REP</span></div></div>
+<div class="kpi amber"><div class="l">USFDA Unit-1 status</div><div class="v">Zero 483 Nov 25<span class="src src-rep">REP</span></div></div>
+<div class="kpi amber"><div class="l">USFDA Unit-2 status</div><div class="v">Cleared since Nov 17<span class="src src-rep">REP</span></div></div>
+<div class="kpi blue"><div class="l">USFDA Unit-3 status</div><div class="v">Not yet inspected<span class="src src-est">EST</span></div></div>
+<div class="kpi green"><div class="l">Domestic supplier %</div><div class="v">78%<span class="src src-rep">REP</span></div></div>
+<div class="kpi blue"><div class="l">Hedging policy</div><div class="v">None<span class="src src-rep">REP</span></div></div>
+<div class="kpi amber"><div class="l">Asset turnover FY25</div><div class="v">1.19&times;<span class="src src-rep">REP</span></div></div>
+<div class="kpi green"><div class="l">Forex gain 9M FY26</div><div class="v">&#8377;121 Cr<span class="src src-rep">REP</span></div></div>
+<div class="kpi blue"><div class="l">CC growth 9M FY26</div><div class="v">8.6%<span class="src src-rep">REP</span></div></div>
+</div>
+
+<div class="sec-title-row" style="margin-top:30px"><div class="sec-eyebrow">08c / Pharma sensitivity</div><h2 class="sec-title">What every <em>10% KSM</em> means.</h2></div>
+<div class="explainer">
+<div class="icon">?</div>
+<div>
+<h4>How to read this</h4>
+<p>For Divi's, the four big earnings levers are <b>(a) KSM / intermediate cost</b> (~36% of sales is materials), <b>(b) USD/INR realisation</b> (89% export), <b>(c) generic API price erosion</b> (~43% mix), and <b>(d) CS margin step-up</b> from CY27 ramp.</p>
+<p>Math: TTM revenue &#8377;10,314 Cr<span class="src src-rep">REP</span>. 36.3% materials &asymp; <b>&#8377;3,744 Cr/year</b>. A 10% KSM cost shock &asymp; <b>&#8377;374 Cr EBITDA hit</b> if no pass-through. With USD revenue ~&#8377;9,180 Cr est and ~&#8377;83/USD, &#8377;1 INR move = ~&#8377;110 Cr revenue.</p>
+</div>
+</div>
+<div class="chart-card s-orange"><div class="chart-wrap tall"><canvas id="sensChart"></canvas></div>
+<div class="chart-label">
+<span><b>Period:</b> Sensitivity at FY26E run-rate</span>
+<span><b>Source:</b> Editorial assumption<span class="src src-asm">ASM</span></span>
+<span><b>Impact metric:</b> &Delta; EBITDA &middot; &#8377; Cr</span>
+<span><b>Assumptions:</b> Volume flat &middot; pass-through 30% over 1Q lag &middot; export share 89%</span>
+</div>
+</div>
+
+<div class="input-dep">
+<h3>Input dependency table <span class="fresh fresh-q">quarterly</span> <span class="src src-est" style="margin-left:6px">EST split</span></h3>
+<p style="font-size:11.5px;color:var(--ink-soft);margin:0 0 10px;font-family:'JetBrains Mono',monospace"><b>% of cost is editorial estimate</b> &mdash; Divi's discloses only aggregate "material consumption % of sales" (36.3% Q3 FY26<span class="src src-rep">REP</span>). The split between KSMs / solvents / power / wages / pass-through is <b>author model based on industry typicals + concall commentary</b><span class="src src-est">EST</span>.</p>
+<table>
+<thead><tr><th>Input</th><th>Why it matters</th><th>~% of cost (est)</th><th>Price source</th><th>Latest signal</th><th>1M / 3M / 1Y trend</th><th>Implication for Divi's</th></tr></thead>
+<tbody>
+<tr><td><b>KSMs / Intermediates</b></td><td>~30 generic APIs + custom syntheses depend on starting materials &mdash; mostly small-mol building blocks.</td><td>~22%</td><td>India sourcing 78% &middot; China 22%<span class="src src-rep">REP</span></td><td>Stable Q3 FY26 per concall<span class="src src-rep">REP</span></td><td>Stable / Stable / Slightly down</td><td>Backward integration via Unit-3 reduces external KSM dep gradually. Selective China VAT-rebate impact from Apr 26 &mdash; flagged but limited.</td></tr>
+<tr><td><b>Solvents (toluene, methanol, MEK, etc.)</b></td><td>Bulk usage in CS reactors &middot; recovered via solvent-recovery systems but make-up purchases still material.</td><td>~6%</td><td>Indian petchem prices &middot; ICIS / IPA</td><td>not separately disclosed<span class="src src-est">EST</span></td><td>Tied to crude basket</td><td>Pass-through ~40% to innovator on CS contracts &middot; full pass-through on generic APIs subject to price competition.</td></tr>
+<tr><td><b>Power (Unit cost)</b></td><td>Captive cogen + grid mix &middot; Unit-1/2/3.</td><td>~5%</td><td>State DISCOM tariffs &middot; AP / Telangana</td><td>Stable<span class="src src-est">EST</span></td><td>Mild upward</td><td>Captive solar (announced) when commissioned will reduce sensitivity.</td></tr>
+<tr><td><b>Protected amino acids / peptide raw</b></td><td>Base for SPPS peptide production &middot; growing share due to GLP-1 dedicated block.</td><td>~3%</td><td>In-house produced, also sold to fragment makers<span class="src src-rep">REP</span></td><td>In-house ramp from "tens of tonnes to multiple tens of tonnes"<span class="src src-rep">REP</span></td><td>Up</td><td>Backward integration into resin/amino acid is a margin lever &mdash; resin work still R&amp;D phase.</td></tr>
+<tr><td><b>Wages &amp; benefits</b></td><td>Labour-codes redefinition triggered &#8377;74 Cr one-off Q3 FY26.</td><td>~10%</td><td>Notified Nov 21, 2025</td><td>Recurring impact: small<span class="src src-est">EST</span></td><td>Step-up Q3</td><td>Mostly absorbed; recurring drag on margin minor.</td></tr>
+<tr><td><b>USD/INR realisation</b></td><td>89% export &middot; unhedged.</td><td>n/a</td><td>RBI reference rate</td><td>~&#8377;83.5/USD<span class="src src-live">LIVE</span></td><td>INR depreciation tailwind 9M FY26</td><td>&#8377;121 Cr forex gain 9M FY26<span class="src src-rep">REP</span> &middot; every &#8377;1 move &asymp; ~&#8377;110 Cr revenue, &asymp; ~&#8377;75 Cr EBITDA flow-through est.</td></tr>
+<tr><td><b>USFDA / EU GMP compliance cost</b></td><td>Inspection-driven capex + ongoing quality systems.</td><td>n/a (capitalised)</td><td>Internal</td><td>Zero 483 Nov 25 &middot; clean<span class="src src-rep">REP</span></td><td>n/a</td><td>Air clear &middot; no near-term plant suspension risk.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="dsmm">
+<div class="sec-title-row"><div class="sec-eyebrow">09 / Demand vs Supply</div><h2 class="sec-title">Is demand stronger <em>than supply</em>?</h2></div>
+
+<div style="background:linear-gradient(135deg,color-mix(in srgb,var(--c-amber) 14%,var(--card-soft)),var(--card-soft));border:2px dashed color-mix(in srgb,var(--c-amber) 50%,var(--line));border-radius:12px;padding:14px 18px;margin-bottom:18px">
+<div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:14px;color:var(--c-amber);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">&#9888; Author Model &mdash; not company-reported</div>
+<p style="font-size:13px;line-height:1.55;margin:0;color:var(--ink)">All charts and tables in sections <b>#dsmm &middot; #cost &middot; #cap &middot; #pipe &middot; #capx &middot; #scen</b> mix <b>company-reported facts</b> (always tagged <span class="src src-rep">REP</span>) with <b>editorial estimates</b> (tagged <span class="src src-est">EST</span>) and <b>scenario assumptions</b> (tagged <span class="src src-asm">ASM</span>). They are <b>directional models built from company commentary, peer disclosures, and public industry data</b> &mdash; not Divi's own segmental disclosures.</p>
+<p style="font-size:13px;line-height:1.55;margin:6px 0 0;color:var(--ink)"><b>Crucially:</b> Divi's does <b>NOT</b> disclose &mdash; (i) molecule-wise revenue, (ii) customer-wise concentration, (iii) segment-wise margins (CS vs Generic vs Nutra), (iv) plant-wise capex split. Any number in this section that is split by segment / molecule / customer is an <b>author estimate</b>, not a reported figure.</p>
+</div>
+
+<div class="explainer">
+<div class="icon">?</div>
+<div>
+<h4>For pharma / CDMO, the lens is different from commodities</h4>
+<p>Demand-side: <b>ANDA approvals</b> (own + competitor), USFDA inspection outcomes, complex-generic launches, MR coverage, IPM secondary growth, competitor pipeline. Supply-side: <b>plant capacity</b>, <b>USFDA / EU-GMP plant status</b>, <b>OAI/warning letter haircut</b>, <b>capex commissioning</b>. The gap drives pricing power on CS contracts and price erosion on generic APIs.</p>
+</div>
+</div>
+<div class="oe-grid">
+<div class="oe-card">
+<h4>Demand&ndash;Supply state &mdash; CS segment</h4>
+<div class="oe-row"><span class="key">Demand state</span><b><span class="verdict-pill v-green">Rising</span></b></div>
+<div class="oe-row"><span class="key">Supply state</span><b><span class="verdict-pill v-amber">Tight (BIOSECURE)</span></b></div>
+<div class="oe-row"><span class="key">Demand-supply gap</span><b>+ favourable</b></div>
+<div class="oe-row"><span class="key">Pricing impact</span><b><span class="verdict-pill v-green">Pricing held</span></b></div>
+<div class="oe-row"><span class="key">Margin impact</span><b><span class="verdict-pill v-green">Expanding (mix)</span></b></div>
+<div class="oe-row"><span class="key">Verdict</span><b><span class="verdict-pill v-green">Demand-led</span></b></div>
+</div>
+<div class="oe-card">
+<h4>Demand&ndash;Supply state &mdash; Generic API</h4>
+<div class="oe-row"><span class="key">Demand state</span><b><span class="verdict-pill v-amber">Stable / vol-up</span></b></div>
+<div class="oe-row"><span class="key">Supply state</span><b><span class="verdict-pill v-red">Excess (China)</span></b></div>
+<div class="oe-row"><span class="key">Demand-supply gap</span><b>&minus; (oversupply)</b></div>
+<div class="oe-row"><span class="key">Pricing impact</span><b><span class="verdict-pill v-red">Pressure</span></b></div>
+<div class="oe-row"><span class="key">Margin impact</span><b><span class="verdict-pill v-amber">Backward-int helps</span></b></div>
+<div class="oe-row"><span class="key">Verdict</span><b><span class="verdict-pill v-amber">Volume-only</span></b></div>
+</div>
+</div>
+<div class="oe-grid" style="margin-top:6px">
+<div class="oe-card">
+<h4>Sector lens &mdash; pharma</h4>
+<div class="oe-row"><span class="key">Demand side</span><b>ANDA approvals + IPM secondary + MR cov</b></div>
+<div class="oe-row"><span class="key">Supply side</span><b>Plant capacity &times; USFDA status</b></div>
+<div class="oe-row"><span class="key">Mismatch metric</span><b>USFDA inspection density &middot; ANDA pending pile</b></div>
+<div class="oe-row"><span class="key">USFDA inspection clear?</span><b><span class="tag tag-green">Unit-1 zero 483 Nov 25</span></b></div>
+<div class="oe-row"><span class="key">BIOSECURE status</span><b>Enacted Dec 25 &middot; effective ~2027</b></div>
+<div class="oe-row"><span class="key">Semaglutide India patent</span><b>Expired Mar 2026 &mdash; ~50 generic launches</b></div>
+</div>
+<div class="oe-card">
+<h4>Why this matters for Divi's</h4>
+<p style="font-size:13px;color:var(--ink);line-height:1.55">Divi's is on the <b>good side of the gap on CS</b> (innovator demand rising; BIOSECURE tightening WuXi supply; complex-peptide capacity scarce; Divi's already owns capacity). On <b>generics</b>, China overcapacity has been the multi-year drag on value growth despite volume.</p>
+<p style="font-size:13px;color:var(--ink);line-height:1.55;margin-top:8px"><b>Editorial call:</b> the CS engine is in <span class="verdict-pill v-green" style="font-size:11px">Demand-led pricing held</span> &middot; the generic engine is in <span class="verdict-pill v-amber" style="font-size:11px">Volume-only with cost relief</span> &middot; net dashboard verdict <span class="verdict-pill v-green" style="font-size:11px">Improving</span>.</p>
+</div>
+</div>
+<div class="chart-card s-green"><h3><span class="num">09</span>Demand vs Supply index &mdash; pharma CDMO 24m <span class="fresh fresh-q">quarterly</span></h3><div class="chart-wrap tall"><canvas id="dsmmChart"></canvas></div>
+<div class="chart-label">
+<span><b>Period:</b> May 2024 &mdash; Apr 2026 (24m)</span>
+<span><b>Source:</b> Editorial composite of: ANDA approvals (USFDA OGD)<span class="src src-est">EST</span> &middot; CDMO order-flow proxies (Lonza/Syngene/Divi's quarterly commentary)<span class="src src-est">EST</span></span>
+<span><b>Basis:</b> rebased index, 100 = May 2024 &middot; both lines are composite proxies, not single-series</span>
+<span><b>Note:</b> directional &mdash; not a quantitative trade signal</span>
+</div>
+</div>
+</section>
+
+<section id="cost">
+<div class="sec-title-row"><div class="sec-eyebrow">10 / Input cost &middot; Output price &middot; Margin</div><h2 class="sec-title">Where margin is going <em>&mdash; and why</em>.</h2></div>
+<div class="explainer">
+<div class="icon">?</div>
+<div>
+<h4>The five-state margin classifier</h4>
+<p><b>Margin pressure</b> = input rising, output flat. <b>Margin expansion</b> = input falling, output stable. <b>Pricing power</b> = output rising faster than input. <b>Down-cycle risk</b> = output falling faster than input. <b>Weak demand</b> = input falling but margin not improving.</p>
+<p>For Divi's the picture is <b>two-engined</b>: CS is in <span class="verdict-pill v-green" style="font-size:11px">Pricing held / mix-up</span> &middot; Generics is in <span class="verdict-pill v-amber" style="font-size:11px">Margin expansion (cost relief)</span> &mdash; volumes up, value flat, but material cost down giving gross margin lift.</p>
+</div>
+</div>
+<div class="oe-grid">
+<div class="oe-card">
+<h4>Cost&ndash;Price&ndash;Margin grid (% of sales)</h4>
+<div class="oe-row"><span class="key">Material cons (Q3 FY25 &rarr; Q3 FY26)</span><b>39.8% &rarr; 36.3%<span class="src src-rep">REP</span></b></div>
+<div class="oe-row"><span class="key">Material cons (9M FY25 &rarr; 9M FY26)</span><b>40.9% &rarr; 38.5%<span class="src src-rep">REP</span></b></div>
+<div class="oe-row"><span class="key">Op profit margin (FY24 &rarr; TTM)</span><b>28% &rarr; 33%<span class="src src-rep">REP</span></b></div>
+<div class="oe-row"><span class="key">Q3 FY26 OPM</span><b>34%<span class="src src-rep">REP</span></b></div>
+<div class="oe-row"><span class="key">CS realisation trend</span><b>Stable / mix-up<span class="src src-rep">REP</span></b></div>
+<div class="oe-row"><span class="key">Generic price trend</span><b>Down (volume-up, value-flat)<span class="src src-rep">REP</span></b></div>
+</div>
+<div class="oe-card">
+<h4>Margin state &amp; pricing-power score</h4>
+<div class="oe-row"><span class="key">Margin state &mdash; CS</span><b><span class="verdict-pill v-green">Pricing held + mix</span></b></div>
+<div class="oe-row"><span class="key">Margin state &mdash; Generic</span><b><span class="verdict-pill v-amber">Cost-relief expansion</span></b></div>
+<div class="oe-row"><span class="key">Output rising faster than input?</span><b>Mix-up driven, not price</b></div>
+<div class="oe-row"><span class="key">Margin expanded last 4 quarters?</span><b>Yes (28% &rarr; 34%)</b></div>
+<div class="oe-row"><span class="key">Industry pricing discipline?</span><b>CS yes &middot; Gen no</b></div>
+<div class="oe-row" style="border-bottom:0"><span class="key">Pricing power score (CS-blended)</span><b>6.5 / 10<span class="src src-est">EST</span></b></div>
+<div class="score-bar">
+<div class="seg on"></div><div class="seg on"></div><div class="seg on"></div><div class="seg on"></div><div class="seg on"></div><div class="seg on"></div><div class="seg on"></div><div class="seg"></div><div class="seg"></div><div class="seg"></div>
+</div>
+</div>
+</div>
+<div class="charts-grid">
+<div class="chart-card s-blue"><h3><span class="num">10</span>Material cons % vs revenue (8q) <span class="fresh fresh-q">quarterly</span></h3><div class="chart-wrap tall"><canvas id="costPriceChart"></canvas></div>
+<div class="chart-label"><span><b>Period:</b> Q4 FY24 &mdash; Q3 FY26 (8 quarters)</span><span><b>Source:</b> Q-results + concall transcripts<span class="src src-rep">REP</span></span><span><b>Basis:</b> consolidated</span></div>
+</div>
+<div class="chart-card s-purple"><h3><span class="num">10</span>Quarterly OPM movement <span class="fresh fresh-q">quarterly</span></h3><div class="chart-wrap tall"><canvas id="marginQtrChart"></canvas></div>
+<div class="chart-label"><span><b>Period:</b> Dec 22 &mdash; Dec 25 (13 quarters)</span><span><b>Source:</b> Screener consolidated quarterly<span class="src src-rep">REP</span></span><span><b>Basis:</b> consolidated &middot; %</span></div>
+</div>
+</div>
+<div class="oe-card" style="margin-top:14px">
+<h4>Margin pressure / expansion heatmap &mdash; last 8 quarters</h4>
+<div class="heatmap">
+<div class="hr"><div class="hh">&nbsp;</div><div class="hh">Q4 24</div><div class="hh">Q1 25</div><div class="hh">Q2 25</div><div class="hh">Q3 25</div><div class="hh">Q4 25</div><div class="hh">Q1 26</div><div class="hh">Q2 26</div><div class="hh">Q3 26</div></div>
+<div class="hr"><div class="label">Op margin &Delta;</div><div class="hc h-good">+</div><div class="hc h-mid">&minus;</div><div class="hc h-good">+</div><div class="hc h-good">+</div><div class="hc h-strong">++</div><div class="hc h-mid">&minus;</div><div class="hc h-good">+</div><div class="hc h-good">+</div></div>
+<div class="hr"><div class="label">Material cons %</div><div class="hc h-good">&darr;</div><div class="hc h-flat">flat</div><div class="hc h-good">&darr;</div><div class="hc h-good">&darr;</div><div class="hc h-good">&darr;</div><div class="hc h-flat">flat</div><div class="hc h-good">&darr;</div><div class="hc h-good">&darr;</div></div>
+<div class="hr"><div class="label">CS mix share</div><div class="hc h-good">&uarr;</div><div class="hc h-flat">flat</div><div class="hc h-good">&uarr;</div><div class="hc h-good">&uarr;</div><div class="hc h-good">&uarr;</div><div class="hc h-flat">flat</div><div class="hc h-good">&uarr;</div><div class="hc h-good">&uarr;</div></div>
+<div class="hr"><div class="label">USD/INR tailwind</div><div class="hc h-flat">flat</div><div class="hc h-good">&uarr;</div><div class="hc h-good">&uarr;</div><div class="hc h-good">&uarr;</div><div class="hc h-good">&uarr;</div><div class="hc h-good">&uarr;</div><div class="hc h-good">&uarr;</div><div class="hc h-good">&uarr;</div></div>
+</div>
+<p style="font-size:11.5px;color:var(--ink-soft);margin-top:8px;font-family:'JetBrains Mono',monospace">Editorial scoring &middot; based on quarterly result releases &middot; not single-series data<span class="src src-est">EST</span></p>
+</div>
+</section>
+
+<section id="cap">
+<div class="sec-title-row"><div class="sec-eyebrow">11 / Capacity &amp; Utilisation</div><h2 class="sec-title">How much can it make <em>vs how much it&apos;s making</em>.</h2></div>
+<div class="explainer">
+<div class="icon">?</div>
+<div>
+<h4>Utilisation bands</h4>
+<p>&lt;50% weak &middot; 50&ndash;70% moderate &middot; 70&ndash;85% healthy &middot; 85&ndash;95% strong &middot; &gt;95% capacity constraint. For pharma, USFDA inspection status modifies effective capacity &mdash; OAI / warning-letter plants carry an effective haircut.</p>
+</div>
+</div>
+<div class="band-strip">
+<div class="b-weak">Weak &lt;50%</div>
+<div class="b-mod">Moderate 50&ndash;70%</div>
+<div class="b-heal">Healthy 70&ndash;85%</div>
+<div class="b-strong">Strong 85&ndash;95%</div>
+<div class="b-cap">Constraint &gt;95%</div>
+</div>
+<div class="oe-grid">
+<div class="oe-card">
+<h4>Headline capacity</h4>
+<div class="oe-row"><span class="key">Total reactor volume (3 units)</span><b>Not separately disclosed<span class="src src-est">EST</span></b></div>
+<div class="oe-row"><span class="key">Q3 FY26 utilisation (mgmt)</span><b>70&ndash;80%<span class="src src-rep">REP</span></b></div>
+<div class="oe-row"><span class="key">Range commentary</span><b>"Sometimes 80&ndash;85, sometimes 70 &mdash; depends on shipments"<span class="src src-rep">REP</span></b></div>
+<div class="oe-row"><span class="key">Band</span><b>Healthy</b></div>
+<div class="oe-row"><span class="key">Spare capacity</span><b>~20&ndash;30%</b></div>
+<div class="oe-row"><span class="key">By FY28 capacity</span><b>+3 dedicated CS lines + GLP-1 block</b></div>
+</div>
+<div class="oe-card">
+<h4>Operating leverage signal</h4>
+<p style="font-size:13px;color:var(--ink);line-height:1.55">Spare capacity 20&ndash;30%. With 3 dedicated CS lines coming live in CY27, capacity steps up further. The asset turnover target back to 1.5&ndash;1.8&times; (from FY25's 1.19&times;) implies a <b>30&ndash;50% revenue uplift</b> on the same gross block once CS commercialises and ramp completes &mdash; FY28&ndash;FY29 is the right window.</p>
+<p style="font-size:13px;color:var(--ink);line-height:1.55;margin-top:8px"><b>Key sensitivity:</b> if CY27 ramp slips by 6&ndash;12 months, FY28 PAT compresses (asset base capitalised but revenue not yet flowing). Asset turnover would stay near 1.2&times; for one more year.</p>
+</div>
+</div>
+<div class="oe-card" style="margin-top:14px">
+<h4>Plant &amp; segment-wise status &mdash; with USFDA haircut lens</h4>
+<div class="proj-table">
+<table>
+<thead><tr><th>Plant</th><th>Function</th><th>USFDA / EU-GMP</th><th>Util status</th><th>Band</th><th>Notes</th></tr></thead>
+<tbody>
+<tr><td><b>Unit-1 Choutuppal, TS</b></td><td>API + CS</td><td><span class="tag tag-green">Zero 483 Nov 2025</span></td><td>Healthy</td><td><span class="tag tag-green">Healthy</span></td><td>Largest revenue plant &middot; clean inspection means <b>no effective haircut</b></td></tr>
+<tr><td><b>Unit-2 Visakhapatnam, AP</b></td><td>Carotenoids + API</td><td><span class="tag tag-green">Cleared since Nov 2017</span></td><td>Healthy</td><td><span class="tag tag-green">Healthy</span></td><td>2017 warning letter resolved &middot; no haircut today</td></tr>
+<tr><td><b>Unit-3 Kakinada Phase-1</b></td><td>BI intermediates + new CS</td><td><span class="tag tag-amber">Not yet inspected</span></td><td>Ramp-up</td><td><span class="tag tag-amber">Ramping</span></td><td>Commercial Jan 2025 &middot; intermediates qualified, USFDA approval over next 1&ndash;2y per concall<span class="src src-rep">REP</span></td></tr>
+<tr><td><b>Unit-3 Kakinada Phase-2</b></td><td>Future CS + intermediates</td><td>n/a (future)</td><td>n/a</td><td><span class="tag tag-grey">Under evaluation</span></td><td>4 production blocks under design / decision-making per Q3 FY26 concall<span class="src src-rep">REP</span></td></tr>
+<tr><td><b>3 Dedicated CS facilities</b></td><td>1 molecule each</td><td>Pre-inspection<span class="src src-est">EST</span></td><td>Pre-comm.</td><td><span class="tag tag-blue">Pre-comm.</span></td><td>Validations done / underway &middot; CY27 commercial volumes per concall<span class="src src-rep">REP</span></td></tr>
+<tr><td><b>GLP-1 dedicated peptide block</b></td><td>SPPS/LPPS for innovator</td><td>Built<span class="src src-rep">REP</span></td><td>Validation</td><td><span class="tag tag-blue">Validating</span></td><td>"<i>several large-scale SPPSs &middot; designed based on customer requirements</i>"<span class="src src-rep">REP</span></td></tr>
+</tbody>
+</table>
+</div>
+</div>
+</section>
+
+<section id="pipe">
+<div class="sec-title-row"><div class="sec-eyebrow">12 / Pipeline projects</div><h2 class="sec-title">What&apos;s being built <em>&mdash; and is it on track</em>.</h2></div>
+<div class="oe-grid">
+<div class="oe-card">
+<h4>Pipeline summary</h4>
+<div class="oe-row"><span class="key">Total live capex (FY26)</span><b>&gt;&#8377;2,000 Cr<span class="src src-rep">REP</span></b></div>
+<div class="oe-row"><span class="key">H1 FY26 capex spent</span><b>~&#8377;1,500 Cr<span class="src src-rep">REP</span></b></div>
+<div class="oe-row"><span class="key">CWIP Dec 2025</span><b>&#8377;2,394 Cr<span class="src src-rep">REP</span></b></div>
+<div class="oe-row"><span class="key">Capitalised 9M FY26</span><b>&#8377;776 Cr<span class="src src-rep">REP</span></b></div>
+<div class="oe-row"><span class="key">Projects on track</span><b>5 (3 CS + GLP-1 + Unit-3 P2 evaluating)</b></div>
+<div class="oe-row"><span class="key">Projects delayed</span><b>0 confirmed<span class="src src-rep">REP</span></b></div>
+<div class="oe-row"><span class="key">Capacity adds by CY27</span><b>3 dedicated lines + 1 peptide block</b></div>
+<div class="oe-row"><span class="key">Revenue potential by FY28&ndash;FY29 <span class="src src-asm" style="margin-left:0">AUTHOR MODEL</span></span><b>+&#8377;1,500&ndash;2,500 Cr<span class="src src-asm">ASM</span></b></div>
+</div>
+<div class="oe-card">
+<h4>Pipeline timeline (Gantt)</h4>
+<div class="gantt">
+<div class="grow"><div class="gname">Unit-3 Kakinada Phase-1</div><div class="gtrack"><div class="gbar s-done" style="left:0%;width:32%">Live Jan 2025</div></div></div>
+<div class="grow"><div class="gname">USFDA Unit-1 cGMP inspection</div><div class="gtrack"><div class="gbar s-done" style="left:22%;width:18%">Nov 2025 zero 483</div></div></div>
+<div class="grow"><div class="gname">3 dedicated CS lines &mdash; validation</div><div class="gtrack"><div class="gbar s-track" style="left:30%;width:35%">Q3&ndash;Q4 CY26</div></div></div>
+<div class="grow"><div class="gname">3 dedicated CS lines &mdash; commercial</div><div class="gtrack"><div class="gbar s-soon" style="left:55%;width:35%">Q3&ndash;Q4 CY27</div></div></div>
+<div class="grow"><div class="gname">GLP-1 peptide block &mdash; validation</div><div class="gtrack"><div class="gbar s-track" style="left:30%;width:35%">CY26</div></div></div>
+<div class="grow"><div class="gname">Unit-3 Phase-2 (4 blocks)</div><div class="gtrack"><div class="gbar s-soon" style="left:35%;width:55%">Under evaluation</div></div></div>
+<div class="grow"><div class="gname">USFDA Unit-3 inspection (expected)</div><div class="gtrack"><div class="gbar s-soon" style="left:55%;width:30%">CY27 trigger</div></div></div>
+</div>
+</div>
+</div>
+<div class="proj-table">
+<table>
+<thead><tr><th>Project</th><th>Type</th><th>Location</th><th>Capacity / Output</th><th>Capex (&#8377; Cr)</th><th>Status</th><th>Completion</th><th>Revenue potential</th><th>Margin impact</th><th>Risk</th></tr></thead>
+<tbody>
+<tr><td><b>Unit-3 Kakinada Phase-1</b></td><td><span class="tag tag-blue">Greenfield + BI</span></td><td>AP</td><td>~150 reactors, 1,450 m&sup3; (initial)</td><td>~&#8377;1,500 deployed<span class="src src-est">EST</span></td><td><span class="tag tag-green">Commercial Jan 2025</span></td><td>Done; USFDA inspection 1&ndash;2y</td><td>Backward integration cost saving + future CS revenue</td><td>+200 bps gross margin (BI)<span class="src src-est">EST</span></td><td><span class="tag tag-green">Low</span></td></tr>
+<tr><td><b>Dedicated CS line #1</b></td><td><span class="tag tag-blue">Greenfield CS</span></td><td>Within Unit-1/2/3 footprint<span class="src src-est">EST</span></td><td>1 molecule, multi-tonne</td><td>part of FY25&ndash;FY26 capex</td><td><span class="tag tag-amber">Pre-commissioning</span></td><td>Q3&ndash;Q4 CY27</td><td>+&#8377;500&ndash;800 Cr est<span class="src src-est">EST</span></td><td>+ vs blended<span class="src src-est">EST</span></td><td><span class="tag tag-amber">Med (regulatory)</span></td></tr>
+<tr><td><b>Dedicated CS line #2</b></td><td><span class="tag tag-blue">Greenfield CS</span></td><td>same</td><td>1 molecule, multi-tonne</td><td>part of FY25&ndash;FY26 capex</td><td><span class="tag tag-amber">Pre-commissioning</span></td><td>Q3&ndash;Q4 CY27</td><td>+&#8377;500&ndash;800 Cr est<span class="src src-est">EST</span></td><td>+ vs blended<span class="src src-est">EST</span></td><td><span class="tag tag-amber">Med (regulatory)</span></td></tr>
+<tr><td><b>Dedicated CS line #3</b></td><td><span class="tag tag-blue">Greenfield CS</span></td><td>same</td><td>1 molecule, multi-tonne</td><td>part of FY25&ndash;FY26 capex</td><td><span class="tag tag-amber">Pre-commissioning</span></td><td>Q3&ndash;Q4 CY27</td><td>+&#8377;500&ndash;800 Cr est<span class="src src-est">EST</span></td><td>+ vs blended<span class="src src-est">EST</span></td><td><span class="tag tag-amber">Med (regulatory)</span></td></tr>
+<tr><td><b>GLP-1 dedicated peptide block</b></td><td><span class="tag tag-blue">Value-added (peptide)</span></td><td>n/d<span class="src src-est">EST</span></td><td>Multiple large-scale SPPSs</td><td>part of FY25&ndash;FY26 capex</td><td><span class="tag tag-amber">Construction done; validating</span></td><td>CY26&ndash;CY27</td><td>Optionality on GLP-1 fragment supply</td><td>+ vs blended<span class="src src-est">EST</span></td><td><span class="tag tag-amber">Med</span></td></tr>
+<tr><td><b>Unit-3 Phase-2 (4 blocks)</b></td><td><span class="tag tag-grey">Brownfield expansion</span></td><td>Kakinada</td><td>4 production blocks</td><td>n/d<span class="src src-est">EST</span></td><td><span class="tag tag-grey">Under evaluation</span></td><td>n/d</td><td>n/d</td><td>n/d</td><td><span class="tag tag-amber">Med</span></td></tr>
+<tr><td><b>Captive solar (announced)</b></td><td><span class="tag tag-green">Renewable / cost</span></td><td>Plant sites</td><td>n/d</td><td>part of FY26 capex</td><td><span class="tag tag-grey">Announced</span></td><td>n/d</td><td>Cost saving</td><td>+ small<span class="src src-est">EST</span></td><td><span class="tag tag-green">Low</span></td></tr>
+<tr><td><b>Resin in-house R&amp;D</b></td><td><span class="tag tag-green">BI / R&amp;D</span></td><td>R&amp;D</td><td>Peptide resin</td><td>R&amp;D phase</td><td><span class="tag tag-grey">R&amp;D</span></td><td>"Too early"<span class="src src-rep">REP</span></td><td>Long-term margin lever (40% of peptide COGS)</td><td>Future</td><td><span class="tag tag-red">High (R&amp;D)</span></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="capx">
+<div class="sec-title-row"><div class="sec-eyebrow">13 / Capex quality</div><h2 class="sec-title">Is this capex <em>creating value</em>?</h2></div>
+<div class="explainer">
+<div class="icon">?</div>
+<div>
+<h4>Good capex vs bad capex &mdash; 7-signal score</h4>
+<p>Margin impact &middot; demand visibility &middot; industry state &middot; funding source &middot; asset turnover &middot; strategic role &middot; payback. <b>6&ndash;7 ticks = good capex</b>. <b>4&ndash;5 = mixed</b>. <b>2&ndash;3 = weak</b>. <b>0&ndash;1 = bad capex</b>.</p>
+</div>
+</div>
+<div class="capex-table">
+<table>
+<thead><tr><th>Project</th><th>Capex (&#8377; Cr)</th><th>Type</th><th>Funding</th><th>Demand visibility</th><th>Industry state</th><th>Asset turnover</th><th>Margin impact</th><th>Payback</th><th>Strategic</th><th>Quality</th></tr></thead>
+<tbody>
+<tr><td><b>Unit-3 Phase-1 (BI)</b></td><td>~&#8377;1,500</td><td>Greenfield + BI</td><td>Internal accruals</td><td>Customer pull</td><td>Tight (CDMO)</td><td>&gt;1.5&times; expected</td><td>+200 bps gross<span class="src src-est">EST</span></td><td>4&ndash;5 yrs<span class="src src-est">EST</span></td><td>BI + new capacity</td><td><span class="tag tag-green">7/7 Good</span></td></tr>
+<tr><td><b>3 Dedicated CS lines</b></td><td>part of &gt;&#8377;2,000 FY26</td><td>Greenfield CS</td><td>Internal accruals</td><td>Confirmed customer<span class="src src-rep">REP</span></td><td>Tight (BIOSECURE +)</td><td>1.5&ndash;2&times; if asset turnover normalises</td><td>+ vs blended<span class="src src-est">EST</span></td><td>5&ndash;7 yrs<span class="src src-est">EST</span></td><td>Long-term innovator anchor</td><td><span class="tag tag-green">7/7 Good</span></td></tr>
+<tr><td><b>GLP-1 peptide block</b></td><td>part of &gt;&#8377;2,000 FY26</td><td>Value-added</td><td>Internal accruals</td><td>Confirmed customer<span class="src src-rep">REP</span></td><td>Hot demand (GLP-1 wave)</td><td>n/a (early)</td><td>+ vs blended<span class="src src-est">EST</span></td><td>5&ndash;6 yrs<span class="src src-est">EST</span></td><td>Optionality (massive TAM)</td><td><span class="tag tag-green">6/7 Good</span></td></tr>
+<tr><td><b>Captive solar</b></td><td>n/d</td><td>Renewable</td><td>Internal accruals</td><td>n/a (cost)</td><td>n/a</td><td>n/a</td><td>+ small<span class="src src-est">EST</span></td><td>5&ndash;7 yrs<span class="src src-est">EST</span></td><td>Cost / ESG</td><td><span class="tag tag-green">6/7 Good</span></td></tr>
+<tr><td><b>Unit-3 Phase-2 (under eval.)</b></td><td>not yet decided</td><td>Brownfield + new</td><td>Internal accruals expected</td><td>Multiple new client RFPs<span class="src src-rep">REP</span></td><td>Tight (CDMO)</td><td>Forward looking</td><td>+ vs blended<span class="src src-est">EST</span></td><td>5&ndash;7 yrs<span class="src src-est">EST</span></td><td>Capacity for next cycle</td><td><span class="tag tag-amber">5/7 Mixed (until decided)</span></td></tr>
+</tbody>
+</table>
+</div>
+<div class="oe-card" style="margin-top:14px">
+<h4>Balance-sheet impact &mdash; pre vs post-capex steady state</h4>
+<div class="oe-row"><span class="key">Borrowings (Sep 25)</span><b>&#8377;90 Cr<span class="src src-rep">REP</span></b></div>
+<div class="oe-row"><span class="key">Cash &amp; equivalents (Dec 25)</span><b>&#8377;3,686 Cr<span class="src src-rep">REP</span></b></div>
+<div class="oe-row"><span class="key">Net cash (current)</span><b>~&#8377;3,596 Cr</b></div>
+<div class="oe-row"><span class="key">CWIP Dec 25</span><b>&#8377;2,394 Cr<span class="src src-rep">REP</span></b></div>
+<div class="oe-row"><span class="key">CARE rating</span><b>AA+ Stable / A1+<span class="src src-rep">REP</span></b></div>
+<div class="oe-row"><span class="key">Tangible net worth (Mar 25)</span><b>&#8377;14,965 Cr<span class="src src-rep">REP</span></b></div>
+<div class="oe-row"><span class="key">Gearing</span><b>0.02&times;<span class="src src-rep">REP</span></b></div>
+<div class="oe-row"><span class="key">Funded entirely by accruals?</span><b>Yes &mdash; CFO &#8377;1,653 Cr FY25, capex &#8377;776 Cr 9M<span class="src src-rep">REP</span></b></div>
+</div>
+</section>
+
+<section id="lb">
+<div class="sec-title-row"><div class="sec-eyebrow">14 / Peer Leaderboard</div><h2 class="sec-title">Where Divi's <em>ranks</em>.</h2></div>
+<div class="lb">
+<div class="lb-head"><div>#</div><div>Name</div><div>Type</div><div>Why kept / dropped</div><div>FY25 EBITDA mgn</div></div>
+<div class="lb-row t1 s-blue"><div class="lb-rank">1</div><div><div class="lb-name">Divi's Laboratories<span class="cmp cmp-direct">SUBJECT</span></div><div class="lb-tk">DIVISLAB &middot; &#8377;1,77,539 Cr mcap &middot; CDMO + API</div></div><div class="lb-tk">CS-led CDMO + Generic API</div><div class="lb-tk">Subject company &middot; FY25 sales &#8377;9,360 Cr<span class="src src-rep">REP</span></div><div class="lb-score">~32%<span class="src src-rep">REP</span></div></div>
+<div class="lb-row s-blue"><div class="lb-rank">2</div><div><div class="lb-name">Suven Pharma / Cohance Lifesciences<span class="cmp cmp-direct">DIRECT PEER</span></div><div class="lb-tk">SUVENPHAR &middot; &#8377;30,102 Cr mcap &middot; CDMO + agro-int<span class="src src-rep">REP</span></div></div><div class="lb-tk">Innovator CDMO + agrochem</div><div class="lb-tk">Closest CDMO peer post Cohance merger May 2025; smaller scale, higher growth velocity. EBITDA margin 37&ndash;38% adj</div><div class="lb-score">~37&ndash;38%<span class="src src-rep">REP</span></div></div>
+<div class="lb-row t2 s-cyan"><div class="lb-rank">3</div><div><div class="lb-name">Syngene International<span class="cmp cmp-adjacent">ADJACENT PEER</span></div><div class="lb-tk">SYNGENE &middot; &#8377;15,979 Cr mcap &middot; integrated CRDMO<span class="src src-rep">REP</span></div></div><div class="lb-tk">Discovery + dev + mfg CRDMO</div><div class="lb-tk">Same innovator-pharma customer base, but more discovery-services-led; FY25 sales &#8377;3,642 Cr +4.4%, EBITDA 30%</div><div class="lb-score">~30%<span class="src src-rep">REP</span></div></div>
+<div class="lb-row s-cyan"><div class="lb-rank">4</div><div><div class="lb-name">Laurus Labs<span class="cmp cmp-adjacent">ADJACENT PEER</span></div><div class="lb-tk">LAURUSLABS &middot; &#8377;66,311 Cr mcap &middot; ARV/API + CDMO<span class="src src-rep">REP</span></div></div><div class="lb-tk">API + CDMO + Synthesis</div><div class="lb-tk">Adjacent &mdash; bigger generic exposure; FY25 sales &#8377;5,554 Cr (+10%), EBITDA 20%, PAT &#8377;358 Cr (+112%)</div><div class="lb-score">~20%<span class="src src-rep">REP</span></div></div>
+<div class="lb-row s-purple"><div class="lb-rank">5</div><div><div class="lb-name">Piramal Pharma<span class="cmp cmp-adjacent">ADJACENT PEER</span></div><div class="lb-tk">PPLPHARMA &middot; &#8377;18,088 Cr mcap &middot; CDMO + complex hospital generics<span class="src src-rep">REP</span></div></div><div class="lb-tk">CDMO + complex generics</div><div class="lb-tk">FY25 sales &#8377;9,151 Cr (+12%), EBITDA 17%; lower-margin CDMO mix; targets "high-teens" margin by FY30</div><div class="lb-score">~17%<span class="src src-rep">REP</span></div></div>
+<div class="lb-row s-purple"><div class="lb-rank">6</div><div><div class="lb-name">Neuland Laboratories<span class="cmp cmp-adjacent">ADJACENT PEER</span></div><div class="lb-tk">NEULANDLAB &middot; &#8377;19,091 Cr mcap &middot; CMS / peptide niche<span class="src src-rep">REP</span></div></div><div class="lb-tk">CMS API + peptide</div><div class="lb-tk">Smaller scale but peptide-overlap; FY25 sales &#8377;1,575 Cr (-marginal), EBITDA 22.9% (down from 30.2% FY24), PAT &#8377;259 Cr (-13.4%)</div><div class="lb-score">~23%<span class="src src-rep">REP</span></div></div>
+<div class="lb-row s-orange"><div class="lb-rank">7</div><div><div class="lb-name">Sun Pharma<span class="cmp cmp-global">GLOBAL BENCH</span></div><div class="lb-tk">SUNPHARMA &middot; ~&#8377;4 lakh Cr mcap &middot; integrated formulations<span class="src src-rep">REP</span></div></div><div class="lb-tk">Integrated formulations</div><div class="lb-tk">FY25 sales &#8377;52,041 Cr (+9%), EBITDA 29%; not directly comparable but anchors India-pharma multiples</div><div class="lb-score">~29%<span class="src src-rep">REP</span></div></div>
+<div class="lb-row s-orange"><div class="lb-rank">8</div><div><div class="lb-name">Dr Reddy's<span class="cmp cmp-global">GLOBAL BENCH</span></div><div class="lb-tk">DRREDDY &middot; &#8377;1,08,062 Cr mcap &middot; integrated<span class="src src-rep">REP</span></div></div><div class="lb-tk">Integrated formulations + API</div><div class="lb-tk">FY25 sales &#8377;32,550 Cr (+17%), OPM 22%, PAT &#8377;5,523 Cr; P/E 19.3 vs Divi's 71.7</div><div class="lb-score">~22%<span class="src src-rep">REP</span></div></div>
+<div class="lb-row s-amber"><div class="lb-rank">9</div><div><div class="lb-name">Lonza Group (Swiss)<span class="cmp cmp-global">GLOBAL BENCH</span></div><div class="lb-tk">LONN.SW &middot; CHF 50&ndash;55 Bn mcap &middot; pure-play CDMO<span class="src src-rep">REP</span></div></div><div class="lb-tk">Global CDMO leader</div><div class="lb-tk">CHF 6.6 Bn rev FY24, Core EBITDA 29% (Biologics 34.4%); FY26 guide approaching 30% margin / 20% CER growth</div><div class="lb-score">~29%<span class="src src-rep">REP</span></div></div>
+<div class="lb-row s-red"><div class="lb-rank">10</div><div><div class="lb-name">WuXi AppTec / Biologics<span class="cmp cmp-distressed">DISTRESSED REF</span></div><div class="lb-tk">2359.HK &middot; HKD ~110&ndash;130 Bn mcap &middot; Chinese CDMO<span class="src src-rep">REP</span></div></div><div class="lb-tk">Chinese CDMO &mdash; BIOSECURE risk</div><div class="lb-tk">Not in current 1260H list but DoD designation pending; effective ~2027. Distressed-reference for what Indian peers gain.</div><div class="lb-score">n/a</div></div>
+</div>
+<p style="font-size:11.5px;color:var(--ink-soft);margin-top:10px;font-family:'JetBrains Mono',monospace"><b>Peer-set rationale:</b> mix of direct (CDMO + custom synthesis), adjacent (CRDMO / API+CDMO), global (formulations + Lonza for benchmark), and distressed-reference (WuXi). Force-fit to "5 peers" rejected &mdash; CDMO peer space in India is small.<br><b>Note on Suven:</b> post May-2025 Cohance merger, financials are proforma; Q3 FY25 proforma rev &#8377;676 Cr (+40% YoY) cited.</p>
+</section>
+
+<section id="hm">
+<div class="sec-title-row"><div class="sec-eyebrow">15 / Heatmap</div><h2 class="sec-title">Peer comparison <em>colour-coded</em>.</h2></div>
+<div class="hm">
+<table>
+<thead><tr><th>Metric</th><th>Divi's</th><th>Suven (proforma)</th><th>Syngene</th><th>Laurus</th><th>Piramal Pharma</th><th>Neuland</th><th>Dr Reddy's</th></tr></thead>
+<tbody>
+<tr><td class="catcol s-blue">FY25 Revenue (&#8377; Cr)</td><td class="h2">9,360</td><td class="h4">~2,392 combined</td><td class="h3">3,642</td><td class="h3">5,554</td><td class="h2">9,151</td><td class="h5">1,575</td><td class="h1">32,550</td></tr>
+<tr><td class="catcol s-green">EBITDA margin</td><td class="h1">~32%</td><td class="h1">37&ndash;38%</td><td class="h1">30%</td><td class="h3">20%</td><td class="h4">17%</td><td class="h3">23%</td><td class="h2">22%</td></tr>
+<tr><td class="catcol s-amber">ROCE FY25</td><td class="h2">20.4%</td><td class="h1">~41% (pre-merger)</td><td class="h3">~16% est</td><td class="h4">~13%</td><td class="h5">~6% est</td><td class="h3">~17% est</td><td class="h2">19.7%</td></tr>
+<tr><td class="catcol s-purple">P/E (TTM)</td><td class="h5">71.7&times;</td><td class="h4">~50&ndash;60&times; est</td><td class="h4">~45&times; est</td><td class="h4">~50&times; est</td><td class="h4">high (PAT base low)</td><td class="h5">107.9&times;</td><td class="h1">19.3&times;</td></tr>
+<tr><td class="catcol s-pink">Mcap (&#8377; Cr)</td><td>1,77,539</td><td>30,102</td><td>15,979</td><td>66,311</td><td>18,088</td><td>19,091</td><td>1,08,062</td></tr>
+<tr><td class="catcol s-cyan">Net debt</td><td class="h1">Net cash</td><td class="h1">Net cash</td><td class="h2">Low</td><td class="h3">Some</td><td class="h4">Higher</td><td class="h2">Low</td><td class="h2">Low</td></tr>
+<tr><td class="catcol s-red">USFDA recent status</td><td class="h1">Zero 483 Nov 25</td><td>Clean est</td><td>Clean est</td><td>Mixed</td><td>Mixed</td><td>Clean</td><td>Mixed</td></tr>
+<tr><td class="catcol s-orange">CDMO mix</td><td class="h1">~57%</td><td class="h1">~85% est</td><td class="h1">~95%</td><td class="h3">~25%</td><td class="h1">~50%</td><td class="h2">~40%</td><td class="h4">low</td></tr>
+</tbody>
+</table>
+</div>
+<p style="font-size:11.5px;color:var(--ink-soft);margin-top:10px;font-family:'JetBrains Mono',monospace"><b>Reading the heatmap:</b> green = best in column &middot; red = worst. Divi's wins on revenue scale + balance sheet + recent USFDA &middot; loses on valuation (most expensive on P/E). Suven leads margin / ROCE; Sun &middot; Dr Reddy's win scale.</p>
+</section>
+
+<section id="forensic">
+<div class="sec-title-row"><div class="sec-eyebrow">16 / Forensic flags</div><h2 class="sec-title">Accounting &amp; <em>governance scan</em>.</h2></div>
+
+<div style="background:linear-gradient(135deg,color-mix(in srgb,var(--c-red) 14%,var(--card-soft)),var(--card-soft));border:2px solid color-mix(in srgb,var(--c-red) 45%,var(--line));border-radius:14px;padding:18px 22px;margin-bottom:18px">
+<div style="display:flex;align-items:flex-start;gap:14px">
+<div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:18px;color:#fff;background:var(--c-red);width:36px;height:36px;border-radius:50%;display:grid;place-items:center;flex-shrink:0">!</div>
+<div style="flex:1">
+<h3 style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:17px;margin:0 0 6px;color:var(--c-red)">MATERIAL RED FLAG &mdash; Tax / Legal Overhang</h3>
+<p style="font-size:14px;line-height:1.55;margin:0 0 10px;color:var(--ink)"><b>Draft assessment order &mdash; AY 2022-23 (FY 2021-22): &#8377;570.51 Cr proposed additions / disallowances</b><span class="src src-rep">REP</span><span class="fresh fresh-q">quarterly</span></p>
+<ul style="margin:0 0 10px;padding-left:20px;font-size:13px;line-height:1.6">
+<li>Income-tax department draft order proposed <b>&#8377;570.51 Cr</b> of additions / disallowances against Divi's &mdash; primarily <b>transfer-pricing adjustments</b> and <b>corporate-tax adjustments</b>.</li>
+<li><b>Status: NOT a final demand.</b> Divi's has stated it is evaluating the order and intends to <b>file an appeal / objection</b>. The eventual cash impact (if any) will only crystallise after the appeal process &mdash; potentially years away.</li>
+<li><b>Why it still matters today:</b> the gross magnitude is material in both absolute (~26% of FY25 PAT &#8377;2,191 Cr) and relative terms. It must be disclosed clearly even though the ultimate liability is contingent.</li>
+<li><b>What to watch:</b> any further communication from Income Tax dept / company; appeal filing date; ITAT / DRP outcome; any provision booking under contingent liabilities in next AR.</li>
+</ul>
+<p style="font-size:12px;color:var(--ink-soft);margin:0;font-family:'JetBrains Mono',monospace"><b>Confidence:</b> <span class="conf conf-h">High &mdash; Reported</span> &middot; <b>Tag:</b> contingent / pre-litigation &middot; <b>Treat as:</b> overhang, not booked liability</p>
+</div></div></div>
+
+<div class="forensic">
+<div class="fr-row"><span class="dot dot-g"></span><div><b>Borrowings near zero.</b> &#8377;4 Cr (Mar 25), &#8377;90 Cr (Sep 25, working capital line)<span class="src src-rep">REP</span>. Gearing 0.02&times;. No material off-BS exposure flagged in CARE rationale (Aug 2025). <span class="conf conf-h">High</span></div></div>
+<div class="fr-row"><span class="dot dot-g"></span><div><b>Auditor &mdash; Deloitte Haskins &amp; Sells.</b> Continuing auditor (no recent change). No qualifications, emphasis-of-matter clean per FY25 AR.<span class="src src-rep">REP</span> <span class="conf conf-h">High</span></div></div>
+<div class="fr-row"><span class="dot dot-g"></span><div><b>KMP stability.</b> Promoter family: Dr Murali Divi (Founder, MD), Dr Kiran Divi (CEO), Nilima Divi (Commercial). VPP CFO. Satish Choudhury IRO. No KMP exit reported in last 12 months.<span class="src src-rep">REP</span> <span class="conf conf-h">High</span></div></div>
+<div class="fr-row"><span class="dot dot-a"></span><div><b>Working-capital cycle 330 days FY25.</b> Inventory 311 days, debtor 106 days, payable 88 days<span class="src src-rep">REP</span>. Structurally elevated for a CDMO &mdash; multi-year inventory at customer-spec, USD-receivable lag, AR built on Phase II/III development products. <i>Watch:</i> any expansion in inventory days without revenue growth would signal demand pause. <span class="conf conf-m">Medium</span></div></div>
+<div class="fr-row"><span class="dot dot-a"></span><div><b>Capex acceleration without commensurate near-term revenue.</b> CWIP up to &#8377;2,394 Cr Dec 25 from &#8377;1,022 Cr Mar 25<span class="src src-rep">REP</span>; capex spend &gt;&#8377;2,000 Cr FY26 vs FY25 capex &#8377;1,500 Cr. Asset turnover dropped to 1.19&times; from historical 1.5&ndash;1.8&times;. <i>Mitigant:</i> 3 dedicated CS lines have customer commitment per concall. <i>Risk:</i> if CY27 ramp slips, 1&ndash;2 quarters of asset-heavy under-utilisation. <span class="conf conf-m">Medium</span></div></div>
+<div class="fr-row"><span class="dot dot-a"></span><div><b>FX hedging policy &mdash; none.</b> 89% export, fully unhedged<span class="src src-rep">REP</span>. INR depreciation contributed &#8377;121 Cr forex gain 9M FY26. Reverse swing risk if INR appreciates. <span class="conf conf-m">Medium</span></div></div>
+<div class="fr-row"><span class="dot dot-g"></span><div><b>Dividend payout track record.</b> 36% FY25 (43% Screener "pros" check)<span class="src src-rep">REP</span>. Promoter aligned with cash distribution. Consistent. <span class="conf conf-h">High</span></div></div>
+<div class="fr-row"><span class="dot dot-a"></span><div><b>RPT (related-party transactions).</b> Per AR FY25 standard family-group RPTs (loans, CSR, immaterial). No material RPT spike flagged. <i>Watch:</i> any large RPT for raw-material sourcing in future. <span class="conf conf-m">Medium</span></div></div>
+<div class="fr-row"><span class="dot dot-g"></span><div><b>Customer-concentration disclosure.</b> "12 of top 20 big-pharma" disclosure is qualitative. CDA-bound. No quantitative top-customer concentration table in AR FY25. Investors must accept this opacity. <span class="conf conf-l">Low</span></div></div>
+<div class="fr-row"><span class="dot dot-g"></span><div><b>USFDA + EU GMP track.</b> Unit-1 zero-483 Nov 25; Unit-2 cleared since Nov 2017 (post resolved warning letter); Unit-3 not yet inspected (will trigger CY27)<span class="src src-rep">REP</span>. No active FDA action. <span class="conf conf-h">High</span></div></div>
+</div>
+</section>
+
+<section id="wtt">
+<div class="sec-title-row"><div class="sec-eyebrow">17 / Walk-the-Talk</div><h2 class="sec-title">Promised vs <em>delivered</em>.</h2></div>
+<div class="wt-table">
+<table>
+<thead><tr><th>What they said</th><th>When</th><th>Status</th><th>Comment</th></tr></thead>
+<tbody>
+<tr><td>Unit-3 Kakinada Phase-1 commercial production</td><td class="wt-tk">Announced Dec 2020 SEBI intimation<span class="src src-rep">REP</span></td><td><span class="wt-status done">Done Jan 2025</span></td><td>~4-year build &middot; &#8377;1,500 Cr capex deployed &middot; 200 of 500 acres &middot; backward integration starting up.</td></tr>
+<tr><td>3 dedicated CS facilities &mdash; "by 2027 commercial volumes"</td><td class="wt-tk">Q3 FY26 concall<span class="src src-rep">REP</span></td><td><span class="wt-status track">On track</span></td><td>Validations underway / completed for some; CY27 Q3&ndash;Q4 ramp &middot; "I cannot comment, bound by CDA".</td></tr>
+<tr><td>FY26 capex &#8377;1,900 Cr (SEBI intimation)</td><td class="wt-tk">Multiple intimations<span class="src src-rep">REP</span></td><td><span class="wt-status beat">Exceeded</span></td><td>H1 FY26 already &#8377;1,500 Cr; FY26 expected to be &gt;&#8377;2,000 Cr per Q2 FY26 commentary &middot; new projects added.</td></tr>
+<tr><td>USFDA inspections "we are inspection-ready"</td><td class="wt-tk">Multiple concalls</td><td><span class="wt-status done">Validated</span></td><td>Unit-1 Nov 2025 zero 483 &middot; reaffirms compliance posture.</td></tr>
+<tr><td>Asset turnover target 1.5&ndash;1.6&times; (vs FY25 1.19&times;)</td><td class="wt-tk">Q3 FY26 concall<span class="src src-rep">REP</span></td><td><span class="wt-status watch">Awaiting</span></td><td>Will only ramp once CS commercialises and capex starts producing revenue &mdash; FY28&ndash;FY29.</td></tr>
+<tr><td>Diversification away from China KSMs</td><td class="wt-tk">Multi-quarter</td><td><span class="wt-status prog">Progress</span></td><td>78% domestic supplier base today (was lower previously) &middot; Unit-3 backward integration adding intermediates in-house.</td></tr>
+<tr><td>Unit-3 Phase-2 (4 production blocks)</td><td class="wt-tk">Q3 FY26 concall<span class="src src-rep">REP</span></td><td><span class="wt-status watch">Under evaluation</span></td><td>"<i>still under evaluation and decision-making</i>" &middot; not yet declared to SEBI.</td></tr>
+<tr><td>Resin in-house for peptides</td><td class="wt-tk">Q1 FY26<span class="src src-rep">REP</span></td><td><span class="wt-status watch">R&amp;D phase</span></td><td>Q3 FY26: "<i>still at R&amp;D phase &middot; too early</i>" &mdash; 1&ndash;2y away minimum.</td></tr>
+<tr><td>Generic price recovery via China rebate withdrawal</td><td class="wt-tk">Q3 FY26 concall</td><td><span class="wt-status watch">Hopeful</span></td><td>Kiran Divi: "<i>I'm quite wishful that this year a correction should take place at some point</i>"<span class="src src-rep">REP</span> &mdash; not committed.</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section id="picks">
+<div class="sec-title-row"><div class="sec-eyebrow">18 / Conviction Picks (within peer set)</div><h2 class="sec-title">If forced to <em>rank-order conviction</em>.</h2></div>
+<div class="no-bs"><div class="x">!</div><p><b>Not a buy / sell list.</b> Conviction scores are editorial &mdash; built from primary-source review, dependent on each reader's own portfolio constraints. Verify against filings before any decision.</p></div>
+<div class="picks">
+<div class="pick s-blue">
+<div class="pick-left"><div class="pick-rank">01</div><div><div class="pick-tk">DIVISLAB &middot; CDMO + API</div><div class="pick-name">Divi's Laboratories</div><div class="pick-score"><b>Conviction 7.0 / 10<span class="src src-asm">EDIT</span></b></div></div></div>
+<div class="pick-right">
+<p class="pull">"Cleanest CDMO balance sheet in India, deepest innovator relationships, three dedicated CS lines coming online into a BIOSECURE-tightening US market &mdash; but priced like a SaaS company on a 13% growth base."</p>
+<p class="pick-prose">CS-led mix shift driving margin from 28% &rarr; 34% &middot; Unit-3 Kakinada backward integration kicking in &middot; CY27 commercialisation is the optionality. <b>What's missing:</b> molecule visibility (CDA-bound), capex-to-revenue lag holds asset turnover at 1.19&times; until FY28&ndash;FY29.</p>
+<div class="pick-2col">
+<div class="crl"><h4>Why bull</h4><ul><li>3 dedicated CS lines + GLP-1 block</li><li>BIOSECURE Act tailwind for India CDMO</li><li>Net cash &middot; CARE AA+</li><li>Q3 zero 483 Unit-1</li><li>Mix shift CS 56&rarr;57%</li></ul></div>
+<div class="rkl"><h4>Why bear</h4><ul><li>P/E 71.7&times; demanding CY27 step-up</li><li>Generic price erosion ongoing</li><li>Customer concentration undisclosed</li><li>Asset turnover stuck at 1.19&times;</li><li>Unhedged FX</li></ul></div>
+</div>
+</div>
+</div>
+<div class="pick s-cyan">
+<div class="pick-left"><div class="pick-rank">02</div><div><div class="pick-tk">SUVENPHAR &middot; CDMO</div><div class="pick-name">Suven Pharma / Cohance</div><div class="pick-score"><b>Conviction 6.5 / 10<span class="src src-asm">EDIT</span></b></div></div></div>
+<div class="pick-right">
+<p class="pull">"Smaller, scrappier CDMO play with the highest reported margin in the peer set &mdash; post-merger integration risk and execution scale-up are the swing factors."</p>
+<p class="pick-prose">Pre-merger Suven had 41% ROCE and 38% EBITDA &mdash; among India's most profitable mid-cap pharma. Post-Cohance merger May 2025, proforma revenue &#8377;2,392 Cr combined; Q3 FY25 proforma growth +40% YoY. Less customer disclosure than Divi's.</p>
+<div class="pick-2col">
+<div class="crl"><h4>Why bull</h4><ul><li>Highest margin &middot; ~38%</li><li>High ROCE</li><li>Cleaner mid-cap balance sheet</li></ul></div>
+<div class="rkl"><h4>Why bear</h4><ul><li>Post-merger integration</li><li>Smaller scale</li><li>Less innovator track-record vs Divi's</li></ul></div>
+</div>
+</div>
+</div>
+<div class="pick s-purple">
+<div class="pick-left"><div class="pick-rank">03</div><div><div class="pick-tk">SYNGENE &middot; CRDMO</div><div class="pick-name">Syngene International</div><div class="pick-score"><b>Conviction 6.0 / 10<span class="src src-asm">EDIT</span></b></div></div></div>
+<div class="pick-right">
+<p class="pull">"Most pure-play, services-heavy CRDMO in India. Discovery + dev + mfg integrated, but slower revenue growth in FY25 (+4%) than Divi's (+19%)."</p>
+<p class="pick-prose">FY25 revenue &#8377;3,642 Cr (+4.4%), EBITDA 30%, PAT &#8377;496 Cr (-2.7%). Same innovator client base as Divi's; Mangalore biologics plant adds capacity. Discovery-services-led mix has been a relative drag.</p>
+<div class="pick-2col">
+<div class="crl"><h4>Why bull</h4><ul><li>Pure-play CRDMO</li><li>Biocon parentage</li><li>Biologics expansion</li></ul></div>
+<div class="rkl"><h4>Why bear</h4><ul><li>FY25 growth subdued</li><li>Smaller scale than Divi's</li><li>Discovery-services cyclicality</li></ul></div>
+</div>
+</div>
+</div>
+</div>
+</section>
+
+<section id="scen">
+<div class="sec-title-row"><div class="sec-eyebrow">19 / Scenarios</div><h2 class="sec-title">FY28 <em>scenario set</em>.</h2></div>
+<div class="explainer">
+<div class="icon">?</div>
+<div>
+<h4>Why FY28? &mdash; pick-the-horizon logic</h4>
+<p>Divi's is a <b>capex story</b> not a cyclical commodity. Per skill convention, capex stories use the <b>first year of full utilisation</b> as the scenario horizon. The 3 dedicated CS lines commercialise Q3&ndash;Q4 CY2027 &rarr; that is the second half of FY28 in Indian fiscal &middot; <b>FY29 is the first full year of run-rate</b>. We show FY28 (partial CS ramp) and FY29 (full ramp).</p>
+<p><b>10% conservative haircut applied to Bull case</b> per skill rule for capacity-driven companies: revenue &minus;10%, EBITDA margin &minus;200 bps, PAT &minus;10%, asset turnover ramped one quarter slower.</p>
+</div>
+</div>
+<div class="scen-grid">
+<div class="scen s-red"><div class="scen-head"><div class="scen-icon">&minus;</div><h3>Bear &mdash; CS slips</h3><div class="badge">FY28</div></div>
+<div class="row"><span class="key">Revenue (&#8377; Cr)</span><b>11,500<span class="src src-asm">ASM</span></b></div>
+<div class="row"><span class="key">EBITDA margin</span><b>29%</b></div>
+<div class="row"><span class="key">EBITDA (&#8377; Cr)</span><b>3,335</b></div>
+<div class="row"><span class="key">PAT margin</span><b>21%</b></div>
+<div class="row"><span class="key">PAT (&#8377; Cr)</span><b>~2,415</b></div>
+<div class="row"><span class="key">Asset turnover</span><b>1.20&times;</b></div>
+<div class="row"><span class="key">Implied P/E (current MCap)</span><b>~73&times;</b></div>
+<div class="row"><span class="key">Capex execution</span><b>3 lines slip 6&ndash;9m</b></div>
+<div class="row"><span class="key">Generic pricing</span><b>continues to soften</b></div>
+<div class="row"><span class="key">USD/INR</span><b>flat to FY26</b></div>
+<div class="row"><span class="key">Probability (editorial)</span><b>25%<span class="src src-asm">ASM</span></b></div>
+</div>
+<div class="scen s-blue"><div class="scen-head"><div class="scen-icon">=</div><h3>Base &mdash; CS on time, partial</h3><div class="badge">FY28</div></div>
+<div class="row"><span class="key">Revenue (&#8377; Cr)</span><b>12,800<span class="src src-asm">ASM</span></b></div>
+<div class="row"><span class="key">EBITDA margin</span><b>32%</b></div>
+<div class="row"><span class="key">EBITDA (&#8377; Cr)</span><b>4,096</b></div>
+<div class="row"><span class="key">PAT margin</span><b>23%</b></div>
+<div class="row"><span class="key">PAT (&#8377; Cr)</span><b>~2,944</b></div>
+<div class="row"><span class="key">Asset turnover</span><b>1.30&times;</b></div>
+<div class="row"><span class="key">Implied P/E (current MCap)</span><b>~60&times;</b></div>
+<div class="row"><span class="key">Capex execution</span><b>3 lines on schedule, partial CY27 ramp</b></div>
+<div class="row"><span class="key">Generic pricing</span><b>stabilising</b></div>
+<div class="row"><span class="key">USD/INR</span><b>~&#8377;84/USD</b></div>
+<div class="row"><span class="key">Probability (editorial)</span><b>50%<span class="src src-asm">ASM</span></b></div>
+</div>
+<div class="scen s-green"><div class="scen-head"><div class="scen-icon">+</div><h3>Bull &mdash; CS scaled + GLP-1</h3><div class="badge">FY28 (post 10% haircut)</div></div>
+<div class="row"><span class="key">Revenue (&#8377; Cr)</span><b>13,950 (haircut from 15,500)<span class="src src-asm">ASM</span></b></div>
+<div class="row"><span class="key">EBITDA margin</span><b>33% (200 bps haircut)</b></div>
+<div class="row"><span class="key">EBITDA (&#8377; Cr)</span><b>4,604</b></div>
+<div class="row"><span class="key">PAT margin</span><b>24%</b></div>
+<div class="row"><span class="key">PAT (&#8377; Cr)</span><b>~3,348</b></div>
+<div class="row"><span class="key">Asset turnover</span><b>1.40&times;</b></div>
+<div class="row"><span class="key">Implied P/E (current MCap)</span><b>~53&times;</b></div>
+<div class="row"><span class="key">Capex execution</span><b>3 lines on time + GLP-1 commercialises</b></div>
+<div class="row"><span class="key">Generic pricing</span><b>recovers via China rebate withdrawal</b></div>
+<div class="row"><span class="key">USD/INR</span><b>~&#8377;85/USD</b></div>
+<div class="row"><span class="key">Probability (editorial)</span><b>25%<span class="src src-asm">ASM</span></b></div>
+</div>
+</div>
+
+<div class="scen-grid" style="margin-top:18px">
+<div class="scen s-blue"><div class="scen-head"><div class="scen-icon">&rarr;</div><h3>Base &mdash; FY29 first full year</h3><div class="badge">FY29</div></div>
+<div class="row"><span class="key">Revenue (&#8377; Cr)</span><b>14,500<span class="src src-asm">ASM</span></b></div>
+<div class="row"><span class="key">EBITDA margin</span><b>33%</b></div>
+<div class="row"><span class="key">EBITDA (&#8377; Cr)</span><b>4,785</b></div>
+<div class="row"><span class="key">PAT margin</span><b>24%</b></div>
+<div class="row"><span class="key">PAT (&#8377; Cr)</span><b>~3,480</b></div>
+<div class="row"><span class="key">Asset turnover</span><b>1.45&times;</b></div>
+<div class="row"><span class="key">Implied P/E</span><b>~51&times;</b></div>
+<div class="row"><span class="key">Notes</span><b>3 CS lines fully ramped. Asset turnover finally recovering to mgmt-target 1.5&times;.</b></div>
+</div>
+<div class="scen s-green"><div class="scen-head"><div class="scen-icon">&rarr;</div><h3>Bull &mdash; FY29 (post haircut)</h3><div class="badge">FY29</div></div>
+<div class="row"><span class="key">Revenue (&#8377; Cr)</span><b>16,200 (haircut from 18,000)<span class="src src-asm">ASM</span></b></div>
+<div class="row"><span class="key">EBITDA margin</span><b>34%</b></div>
+<div class="row"><span class="key">EBITDA (&#8377; Cr)</span><b>5,508</b></div>
+<div class="row"><span class="key">PAT margin</span><b>25%</b></div>
+<div class="row"><span class="key">PAT (&#8377; Cr)</span><b>~4,050</b></div>
+<div class="row"><span class="key">Asset turnover</span><b>1.55&times;</b></div>
+<div class="row"><span class="key">Implied P/E</span><b>~44&times;</b></div>
+<div class="row"><span class="key">Notes</span><b>BIOSECURE diverts WuXi work; GLP-1 fragment supply scales; Phase-2 capex starts.</b></div>
+</div>
+<div class="scen s-red"><div class="scen-head"><div class="scen-icon">&rarr;</div><h3>Bear &mdash; FY29 (slipped)</h3><div class="badge">FY29</div></div>
+<div class="row"><span class="key">Revenue (&#8377; Cr)</span><b>12,800<span class="src src-asm">ASM</span></b></div>
+<div class="row"><span class="key">EBITDA margin</span><b>30%</b></div>
+<div class="row"><span class="key">EBITDA (&#8377; Cr)</span><b>3,840</b></div>
+<div class="row"><span class="key">PAT margin</span><b>22%</b></div>
+<div class="row"><span class="key">PAT (&#8377; Cr)</span><b>~2,816</b></div>
+<div class="row"><span class="key">Asset turnover</span><b>1.25&times;</b></div>
+<div class="row"><span class="key">Implied P/E</span><b>~63&times;</b></div>
+<div class="row"><span class="key">Notes</span><b>CS slip 1 yr; generic pricing weak; FX flat. Risk of derating without delivery.</b></div>
+</div>
+</div>
+<p style="font-size:11.5px;color:var(--ink-soft);margin-top:14px;font-family:'JetBrains Mono',monospace"><b>Assumption set common to all scenarios:</b> 89% export &middot; corp tax 25% &middot; nutra grows 18&ndash;22% &middot; capex assets &#8377;3,500&ndash;4,500 Cr added by FY28 &middot; depreciation step-up FY27&ndash;FY29 &middot; no large M&amp;A. <b>10% haircut applied to Bull case revenue &middot; 200 bps to margin &middot; 10% to PAT.</b></p>
+</section>
+
+<section id="val">
+<div class="sec-title-row"><div class="sec-eyebrow">20 / Valuation lens</div><h2 class="sec-title">What you're <em>paying for</em>.</h2></div>
+<div class="charts-grid">
+<div class="chart-card s-blue"><h3><span class="num">20</span>P/E history (10y) <span class="fresh fresh-live">live</span></h3><div class="chart-wrap tall"><canvas id="peChart"></canvas></div>
+<div class="chart-label">
+<span><b>Source:</b> Screener historical P/E &middot; current Tickertape<span class="src src-live">LIVE</span></span>
+<span><b>Range:</b> ~30&ndash;100&times; over 10y &middot; mean ~55&times;</span>
+<span><b>Current 71.7&times;:</b> above mean, below COVID peak</span>
+</div>
+</div>
+<div class="chart-card s-purple"><h3><span class="num">20</span>FY28E P/E across scenarios <span class="fresh fresh-q">scenario</span></h3><div class="chart-wrap tall"><canvas id="scenarioPE"></canvas></div>
+<div class="chart-label"><span><b>Source:</b> Editorial scenarios<span class="src src-asm">ASM</span></span><span><b>Reference:</b> peer P/Es Dr Reddy 19&times; &middot; Lonza ~30&times; &middot; Suven ~50&ndash;60&times;</span><span><b>Note:</b> at current MCap</span></div>
+</div>
+</div>
+<div class="kpi-grid" style="margin-top:18px">
+<div class="kpi blue"><div class="l">P/E (TTM)</div><div class="v">71.7&times;<span class="src src-live">LIVE</span></div></div>
+<div class="kpi blue"><div class="l">P/B</div><div class="v">11.5&times;<span class="src src-live">LIVE</span></div></div>
+<div class="kpi blue"><div class="l">EV / EBITDA</div><div class="v">~46.8&times;<span class="src src-live">LIVE</span></div></div>
+<div class="kpi green"><div class="l">EV / Sales (TTM)</div><div class="v">~17&times;<span class="src src-est">EST</span></div></div>
+<div class="kpi amber"><div class="l">FY28E P/E (Base)</div><div class="v">~60&times;<span class="src src-asm">ASM</span></div></div>
+<div class="kpi green"><div class="l">FY29E P/E (Base)</div><div class="v">~51&times;<span class="src src-asm">ASM</span></div></div>
+<div class="kpi blue"><div class="l">Div Yield</div><div class="v">0.47%<span class="src src-live">LIVE</span></div></div>
+<div class="kpi amber"><div class="l">Analyst consensus TP</div><div class="v">~&#8377;6,785<span class="src src-est">EST</span></div></div>
+</div>
+<p style="font-size:13px;color:var(--ink-soft);margin-top:14px"><b>Reading the multiple:</b> 71.7&times; TTM P/E at &#8377;6,692 is above 10-year mean (~55&times;) and well above peers like Dr Reddy's (19&times;) and Sun Pharma. The market is pricing in successful CY27 CS commercialisation + multi-year ramp. <b>Bull-case FY29 P/E (~44&times;) still rich vs global CDMO benchmark Lonza (~30&times;)</b> &mdash; valuation cushion exists only on flawless execution.</p>
+</section>
+
+<section id="cal">
+<div class="sec-title-row"><div class="sec-eyebrow">21 / Calendar &amp; catalysts</div><h2 class="sec-title">What's <em>coming next</em>.</h2></div>
+<div style="background:var(--card-soft);border:1px dashed var(--line);border-radius:10px;padding:10px 14px;margin-bottom:14px;font-size:11.5px;color:var(--ink-soft);font-family:'JetBrains Mono',monospace;line-height:1.55"><b>FY / CY mapping reminder &middot;</b> Indian fiscal year runs <b>Apr&ndash;Mar</b>. <b>Q4 FY26 = Jan&ndash;Mar 2026</b> (already past). <b>Q1 FY27 = Apr&ndash;Jun 2026</b>. <b>Q2 FY27 = Jul&ndash;Sep 2026</b>. <b>CY27 commercialisation</b> = Jan&ndash;Dec 2027 calendar &middot; per Kiran Divi, <b>Q3&ndash;Q4 CY27 commercial volumes</b> fall in <b>H2 FY28 financial year</b> &middot; first <b>full-year</b> revenue impact lands in <b>FY29</b>.</div>
+<div class="cal">
+<div class="col s-blue"><div class="col-head"><div class="col-eb">Q1 FY27 &middot; Apr&ndash;Jun 2026</div><div class="col-rng">Near-term</div></div>
+<div class="col-body">
+<div class="evt"><div class="evt-d">Apr 1 2026</div><div class="evt-t">China VAT rebate withdrawal effective</div><div class="evt-x">Watch input cost commentary in <b>Q4 FY26 result concall</b> (held in May).</div></div>
+<div class="evt"><div class="evt-d">May 2026</div><div class="evt-t">Q4 FY26 result + concall (Jan&ndash;Mar 2026 quarter)</div><div class="evt-x">Full FY26 numbers &middot; FY27 capex guide &middot; CS validation update &middot; first comment on China VAT effect.</div></div>
+<div class="evt"><div class="evt-d">May&ndash;Jul 2026</div><div class="evt-t">FY26 Annual Report + Notice of AGM</div><div class="evt-x">Auditor commentary &middot; RPT disclosure &middot; <b>tax-overhang disclosure on &#8377;570.51 Cr draft order</b>.</div></div>
+<div class="evt"><div class="evt-d">CY26</div><div class="evt-t">USFDA Unit-3 inspection (probability)</div><div class="evt-x">Could be triggered by an ANDA filing for Phase-1 products. Not yet scheduled per filings.</div></div>
+</div></div>
+<div class="col s-purple"><div class="col-head"><div class="col-eb">Q2&ndash;Q3 FY27 &middot; Jul&ndash;Dec 2026</div><div class="col-rng">Mid-term</div></div>
+<div class="col-body">
+<div class="evt"><div class="evt-d">Aug 2026</div><div class="evt-t">CARE rating annual review</div><div class="evt-x">Expected reaffirmation at AA+ Stable &middot; rating action would be the signal.</div></div>
+<div class="evt"><div class="evt-d">Aug 2026</div><div class="evt-t">Q1 FY27 result + concall</div><div class="evt-x">Validation progress on 3 dedicated CS lines &middot; possibly first commercialisation sub-quarter call-out.</div></div>
+<div class="evt"><div class="evt-d">CY26 H2</div><div class="evt-t">India&ndash;EU FTA progression</div><div class="evt-x">Could ease tariff on certain pharma categories. Currently signalled, no detailed schedule.</div></div>
+<div class="evt"><div class="evt-d">Q3 FY27</div><div class="evt-t">Unit-3 Phase-2 capex SEBI intimation (potential)</div><div class="evt-x">"Under evaluation" per Q3 FY26 concall<span class="src src-rep">REP</span> &mdash; finalisation likely in next few quarters.</div></div>
+</div></div>
+<div class="col s-green"><div class="col-head"><div class="col-eb">CY27 &mdash; the commercial year (lands in H2 FY28 + full FY29)</div><div class="col-rng">Big year</div></div>
+<div class="col-body">
+<div class="evt"><div class="evt-d">CY27 Q1&ndash;Q2 (= H2 FY27 + Q1 FY28)</div><div class="evt-t">Customer regulatory approvals on dedicated CS lines</div><div class="evt-x">Trigger for commercialisation &middot; depends on innovator dossier submissions to USFDA / EMA / etc.</div></div>
+<div class="evt"><div class="evt-d">CY27 Q3&ndash;Q4 (= H2 FY28)</div><div class="evt-t">3 dedicated CS lines &mdash; commercial volumes start moving</div><div class="evt-x">Per Kiran Divi Q3 FY26 concall: "<i>Q3, Q4 of 2027 is when commercial volumes will start moving.</i>"<span class="src src-rep">REP</span> Financial impact: <b>partial in FY28 &middot; first full year FY29</b>.</div></div>
+<div class="evt"><div class="evt-d">CY27 onwards</div><div class="evt-t">BIOSECURE Act effective restrictions (if WuXi listed)</div><div class="evt-x">Indian CDMOs (incl. Divi's) gradual beneficiaries on US business diverted from China-facing CDMOs &mdash; <b>customer-by-customer, multi-year migration</b>.</div></div>
+<div class="evt"><div class="evt-d">CY27</div><div class="evt-t">USFDA Unit-3 first inspection (likely)</div><div class="evt-x">If triggered by CS launches at Unit-3.</div></div>
+</div></div>
+</div>
+</section>
+
+<section id="rrm">
+<div class="sec-title-row"><div class="sec-eyebrow">22 / Risk-Reward Map</div><h2 class="sec-title">Where Divi's <em>sits</em> on the grid.</h2></div>
+<div class="rerate-grid">
+<div class="rerate up"><h3>Could re-rate UP</h3><ul>
+<li>3 dedicated CS lines commercial on time CY27 &mdash; first 1&ndash;2 quarters of revenue uplift</li>
+<li>BIOSECURE-driven order migration (Lonza, Divi's, Cohance, Syngene as net beneficiaries)</li>
+<li>Generic API pricing recovery from China VAT rebate withdrawal</li>
+<li>USFDA Unit-3 cleared on first inspection</li>
+<li>Asset turnover normalises to 1.5&times; by FY29 &mdash; reverses derating pressure</li>
+<li>GLP-1 fragment supply commercial &mdash; reveals scale</li>
+<li>India&ndash;EU FTA tariff easing on EU exports</li>
+</ul></div>
+<div class="rerate dn"><h3>Could re-rate DOWN</h3><ul>
+<li>CS commercialisation slips 6&ndash;12 months &mdash; FY28 capex-utilisation gap widens</li>
+<li>USFDA action on Unit-1, 2, or 3 (483 escalation, OAI, warning letter)</li>
+<li>Customer-concentration shock &mdash; one major innovator pulls a contract</li>
+<li>INR appreciates &mdash; reverses 9M FY26 forex tailwind, hits unhedged 89% export base</li>
+<li>Generic API pricing continues weak well into FY28</li>
+<li>P/E mean-reversion &mdash; from 71&times; to 50&times; would be ~30% derating</li>
+<li>BIOSECURE delayed beyond 2027 &mdash; partial loss of Indian-CDMO tailwind</li>
+</ul></div>
+</div>
+<div class="rr" style="margin-top:18px">
+<span class="rr-y">High &larr; reward &rarr; Low</span>
+<span class="rr-x">Low &larr; risk &rarr; High</span>
+<div class="rr-pt divis" style="left:36%;top:32%">DIVISLAB</div>
+<div class="rr-pt" style="left:30%;top:42%;background:var(--c-cyan)">SUVEN</div>
+<div class="rr-pt" style="left:38%;top:46%;background:var(--c-purple)">SYNGENE</div>
+<div class="rr-pt" style="left:48%;top:48%;background:var(--c-orange)">LAURUS</div>
+<div class="rr-pt" style="left:62%;top:55%;background:var(--c-pink)">PIRAMAL PH</div>
+<div class="rr-pt" style="left:68%;top:38%;background:var(--c-amber)">NEULAND</div>
+<div class="rr-pt" style="left:24%;top:62%;background:var(--c-green)">DR REDDY</div>
+<div class="rr-pt" style="left:20%;top:68%;background:var(--neutral)">SUN PHARMA</div>
+<div class="rr-pt" style="left:80%;top:30%;background:var(--c-red)">WUXI APPTEC</div>
+</div>
+<p style="font-size:11.5px;color:var(--ink-soft);margin-top:8px;font-family:'JetBrains Mono',monospace"><b>Editorial map:</b> reward = revenue/PAT growth optionality &middot; risk = execution + valuation overhang. Distressed reference (WuXi) shown for context. <span class="src src-asm">ASM</span></p>
+</section>
+
+<section id="map">
+<div class="sec-title-row"><div class="sec-eyebrow">23 / Take-aways</div><h2 class="sec-title">The <em>map</em>.</h2></div>
+<div class="takeaways">
+<div class="tk-card up"><div class="tk-l">Up &middot; Margin engine</div><div class="tk-v">CS share rising 56&rarr;57% &middot; material cons 39.8&rarr;36.3% &middot; OPM 28&rarr;34% over 4 quarters &mdash; mix-led, not price-led. Sustainable so long as CS keeps share.</div></div>
+<div class="tk-card up"><div class="tk-l">Up &middot; Balance sheet</div><div class="tk-v">Net cash &#8377;3,596 Cr &middot; FY26 capex &gt;&#8377;2,000 Cr funded entirely by accruals &middot; CARE AA+/Stable. Zero solvency stress.</div></div>
+<div class="tk-card up"><div class="tk-l">Up &middot; Optionality</div><div class="tk-v">3 dedicated CS lines + GLP-1 peptide block + Unit-3 Phase-2 + BIOSECURE + India-EU FTA. Multiple parallel catalysts CY27.</div></div>
+<div class="tk-card warn"><div class="tk-l">Watch &middot; Generic erosion</div><div class="tk-v">Volume up, value flat. Mgmt "wishful" on China-rebate-driven recovery &mdash; not committed. Generic margin expansion is cost-relief-led, not pricing-led.</div></div>
+<div class="tk-card warn"><div class="tk-l">Watch &middot; Asset turnover</div><div class="tk-v">1.19&times; FY25 vs target 1.5&ndash;1.6&times;. Gap closes only if CS commercialises on time. ~12 months of capex-heavy under-utilisation if slip.</div></div>
+<div class="tk-card dn"><div class="tk-l">Down &middot; Valuation</div><div class="tk-v">71.7&times; TTM P/E vs Lonza 30&times; / Dr Reddy 19&times;. FY29 base P/E ~51&times;. Bull-case FY29 ~44&times;. No room for execution miss.</div></div>
+<div class="tk-card note"><div class="tk-l">Note &middot; Disclosure</div><div class="tk-v">CDA-bound &mdash; molecule-by-molecule analysis impossible. Rely on aggregate CS margin / backward-integration commentary as proxy.</div></div>
+<div class="tk-card note"><div class="tk-l">Note &middot; Hedging</div><div class="tk-v">No hedging policy &middot; 89% export &middot; INR move directly hits earnings. Tailwind 9M FY26; reversal risk on appreciating INR.</div></div>
+</div>
+</section>
+
+<section id="bottom">
+<div class="sec-title-row"><div class="sec-eyebrow">24 / Bottom line</div><h2 class="sec-title">The <em>summary</em>.</h2></div>
+<div class="bottom-line">
+<h3>The Divi's call &mdash; business improving, valuation has no room for delay</h3>
+<p class="lead">Divi's is doing exactly what a high-quality CDMO should: investing through the cycle into customer-anchored capex, backward-integrating intermediates to defend the margin pool, building dedicated capacity for CY27 ramp. The valuation prices in successful execution &mdash; the operations are catching up to the valuation.</p>
+<p>The Q3 FY26 results confirm the margin-engine is firing: material consumption down 350 bps YoY, op profit up sharply, USFDA Unit-1 cleared with zero 483. The exceptional &#8377;74 Cr labour-codes hit is a one-off; underlying earnings are running at the right pace.</p>
+<p>The capex programme is the entire story. Three dedicated CS facilities + GLP-1 peptide block + Unit-3 Phase-2 evaluation cumulatively put &gt;&#8377;5,000 Cr into the asset base by FY28. Asset turnover at 1.19&times; today vs target 1.5&ndash;1.6&times; means <b>2&ndash;3 years of revenue catch-up still in front</b>.</p>
+
+<div style="background:linear-gradient(135deg,color-mix(in srgb,var(--c-red) 14%,var(--card-soft)),var(--card-soft));border:2px solid color-mix(in srgb,var(--c-red) 40%,var(--line));border-radius:12px;padding:14px 18px;margin:14px 0;">
+<div style="font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:13px;color:var(--c-red);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px">The biggest risk &mdash; not what most reports say</div>
+<p style="font-size:14px;line-height:1.6;margin:0;color:var(--ink)"><b>The biggest risk is not balance-sheet stress; the biggest risk is valuation plus execution timing.</b> Net cash &#8377;3,596 Cr, AA+ rating, 0.02&times; gearing &mdash; solvency is a non-issue. But at <b>71.7&times; TTM P/E</b>, the market has priced in the CY27 commercial ramp. <b>Even a 6&ndash;12 month delay in dedicated CS commercialisation can hurt the multiple, even if operations are otherwise healthy.</b> Add: <b>&#8377;570.51 Cr draft tax assessment</b> overhang &middot; unhedged 89% USD exposure &middot; reverse-INR risk if rupee strengthens. Watch the multiple, not the balance sheet.</p>
+</div>
+
+<div class="business-call">
+<span class="bc-pill v-green">Improving</span>
+<div class="bc-text"><b>Business situation &mdash; Improving.</b> Margin expanding (Q3 FY26 OPM 34% vs FY24 28%) &middot; capacity adding 3 dedicated CS lines + peptide block by CY27 &middot; demand-supply favourable on CS side (BIOSECURE = gradual structural tailwind) &middot; balance sheet pristine. <b>But:</b> data mostly correct, <b>valuation has no room for delay</b>. Core numbers verified; assumption models clearly labelled; tax-risk disclosure now added. <b>Final read:</b> high-quality business at a high-quality price &mdash; entire return depends on FY28&ndash;FY29 ramp landing on schedule.</div>
+</div>
+
+<div class="watch-quarter">
+<h4>Watch each quarter</h4>
+<ol>
+<li><b>Material consumption %</b> &mdash; did the 36.3% Q3 hold or revert?</li>
+<li><b>CS / Generic mix shift</b> &mdash; CS share continuing to climb above 57%?</li>
+<li><b>USFDA inspection news</b> &mdash; on Unit-2, Unit-3, or any Form 483.</li>
+<li><b>3 dedicated CS lines</b> &mdash; validation progress, first commercial supply quarter.</li>
+<li><b>Unit-3 Phase-2 SEBI intimation</b> &mdash; would confirm next capex leg.</li>
+<li><b>USD/INR</b> &mdash; reverse risk on the unhedged 89% export base.</li>
+<li><b>CWIP &rarr; Fixed Assets transfer</b> &mdash; tracks how much capex is producing revenue.</li>
+</ol>
+</div>
+</div>
+</section>
+
+<section id="ex">
+<div class="sec-title-row"><div class="sec-eyebrow">25 / Excluded</div><h2 class="sec-title">What's <em>not</em> in this dashboard.</h2></div>
+<div class="excl"><ul>
+<li><b>Specific molecule names</b> <span>&mdash; CDA-protected. Customer / molecule lists are unavailable in public filings.</span></li>
+<li><b>Top-customer concentration %</b> <span>&mdash; not disclosed in AR FY25. Rely on "12 of top 20 big-pharma" qualitative.</span></li>
+<li><b>USFDA Unit-3 inspection outcome</b> <span>&mdash; not yet inspected. CY27-trigger expected.</span></li>
+<li><b>Per-segment capex breakdown</b> <span>&mdash; FY26 capex &gt;&#8377;2,000 Cr aggregated only.</span></li>
+<li><b>Resin in-house economics</b> <span>&mdash; "still at R&amp;D phase, too early".</span></li>
+<li><b>Direct GLP-1 product economics</b> <span>&mdash; CDA-bound; only optionality framing.</span></li>
+<li><b>Quantitative KSM / API price index</b> <span>&mdash; ICRA / IPA paywalled. Used qualitative commentary instead.</span></li>
+<li><b>Buy / sell recommendations or price targets</b> <span>&mdash; out of scope for this engine. Conviction scores are editorial.</span></li>
+</ul></div>
+</section>
+
+<details class="ledger-block" open>
+<summary>Source ledger &mdash; where every number came from</summary>
+<div class="body">
+<table>
+<thead><tr><th>Data point</th><th>Value</th><th>Source</th><th>Date</th><th>Confidence</th></tr></thead>
+<tbody>
+<tr><td>CMP DIVISLAB</td><td>&#8377;6,692</td><td>Tickertape NSE close</td><td>8 May 2026</td><td><span class="conf conf-m">Medium (live)</span></td></tr>
+<tr><td>Market cap</td><td>&#8377;1,77,539 Cr</td><td>Tickertape (CMP &times; share count) &middot; cross-check Sharekhan &#8377;1,72,621 Cr 4 May 2026</td><td>8 May 2026</td><td><span class="conf conf-m">Medium (live)</span></td></tr>
+<tr><td>P/E TTM</td><td>71.7&times;</td><td>Tickertape</td><td>8 May 2026</td><td><span class="conf conf-m">Medium (live)</span></td></tr>
+<tr><td>52W H/L</td><td>&#8377;7,072 / &#8377;5,637</td><td>Tickertape</td><td>8 May 2026</td><td><span class="conf conf-m">Medium (live)</span></td></tr>
+<tr><td>Q3 FY26 total income</td><td>&#8377;2,692 Cr</td><td>Q3 FY26 result release + concall transcript</td><td>11 Feb 2026</td><td><span class="conf conf-h">High</span></td></tr>
+<tr><td>Q3 FY26 PAT</td><td>&#8377;583 Cr</td><td>Q3 FY26 result release</td><td>11 Feb 2026</td><td><span class="conf conf-h">High</span></td></tr>
+<tr><td>Q3 FY26 PBT before exceptional</td><td>&#8377;854 Cr</td><td>Q3 FY26 concall transcript</td><td>11 Feb 2026</td><td><span class="conf conf-h">High</span></td></tr>
+<tr><td>Q3 FY26 exceptional (labour codes)</td><td>&#8377;74 Cr</td><td>Q3 FY26 result release / concall</td><td>11 Feb 2026</td><td><span class="conf conf-h">High</span></td></tr>
+<tr><td>Q3 FY26 material cons %</td><td>36.3%</td><td>Q3 FY26 concall transcript</td><td>11 Feb 2026</td><td><span class="conf conf-h">High</span></td></tr>
+<tr><td>9M FY26 total income</td><td>&#8377;8,081 Cr</td><td>Q3 FY26 concall transcript</td><td>11 Feb 2026</td><td><span class="conf conf-h">High</span></td></tr>
+<tr><td>9M FY26 PAT</td><td>&#8377;1,817 Cr</td><td>Q3 FY26 concall transcript</td><td>11 Feb 2026</td><td><span class="conf conf-h">High</span></td></tr>
+<tr><td>9M FY26 forex gain</td><td>&#8377;121 Cr</td><td>Q3 FY26 concall transcript</td><td>11 Feb 2026</td><td><span class="conf conf-h">High</span></td></tr>
+<tr><td>9M FY26 nutra revenue</td><td>&#8377;706 Cr</td><td>Q3 FY26 concall transcript</td><td>11 Feb 2026</td><td><span class="conf conf-h">High</span></td></tr>
+<tr><td>9M FY26 CC growth</td><td>8.6%</td><td>Q3 FY26 concall transcript</td><td>11 Feb 2026</td><td><span class="conf conf-h">High</span></td></tr>
+<tr><td>Cash &amp; equivalents Dec 25</td><td>&#8377;3,686 Cr</td><td>Q3 FY26 concall</td><td>11 Feb 2026</td><td><span class="conf conf-h">High</span></td></tr>
+<tr><td>Receivables Dec 25</td><td>&#8377;2,637 Cr</td><td>Q3 FY26 concall</td><td>11 Feb 2026</td><td><span class="conf conf-h">High</span></td></tr>
+<tr><td>Inventories Dec 25</td><td>&#8377;3,667 Cr</td><td>Q3 FY26 concall</td><td>11 Feb 2026</td><td><span class="conf conf-h">High</span></td></tr>
+<tr><td>CWIP Dec 25</td><td>&#8377;2,394 Cr</td><td>Q3 FY26 concall</td><td>11 Feb 2026</td><td><span class="conf conf-h">High</span></td></tr>
+<tr><td>FY25 sales</td><td>&#8377;9,360 Cr</td><td>AR FY25 / Screener consolidated</td><td>FY25 audited</td><td><span class="conf conf-h">High</span></td></tr>
+<tr><td>FY25 PAT</td><td>&#8377;2,191 Cr</td><td>AR FY25</td><td>FY25 audited</td><td><span class="conf conf-h">High</span></td></tr>
+<tr><td>FY25 ROCE</td><td>20.4%</td><td>Screener consolidated ratios</td><td>Mar 2025</td><td><span class="conf conf-h">High</span></td></tr>
+<tr><td>FY25 ROE</td><td>15.4%</td><td>Screener consolidated ratios</td><td>Mar 2025</td><td><span class="conf conf-h">High</span></td></tr>
+<tr><td>USFDA Unit-1 Choutuppal Nov 2025 inspection outcome</td><td>Zero 483 observations</td><td>Divi's BSE intimation 12 Nov 2025 &middot; MedicalDialogues</td><td>14 Nov 2025</td><td><span class="conf conf-h">High</span></td></tr>
+<tr><td>USFDA Unit-2 Visakhapatnam status</td><td>Cleared (warning letter close-out 7 Nov 2017)</td><td>FDA close-out letter</td><td>7 Nov 2017</td><td><span class="conf conf-h">High</span></td></tr>
+<tr><td>3 dedicated CS lines commercialisation</td><td>Q3&ndash;Q4 CY2027</td><td>Q3 FY26 concall &mdash; Kiran Divi (Madhav, Fidelity)</td><td>11 Feb 2026</td><td><span class="conf conf-h">High</span></td></tr>
+<tr><td>Domestic supplier base</td><td>78% of procurement</td><td>Q3 FY26 concall &mdash; Nilima Divi</td><td>11 Feb 2026</td><td><span class="conf conf-h">High</span></td></tr>
+<tr><td>FY26 capex (guidance)</td><td>&gt;&#8377;2,000 Cr (vs &#8377;1,900 Cr SEBI intimation)</td><td>Q2 FY26 concall + Q3 FY26 concall</td><td>Nov 2025 / Feb 2026</td><td><span class="conf conf-h">High</span></td></tr>
+<tr><td>Capex H1 FY26</td><td>&#8377;1,500 Cr</td><td>Q3 FY26 concall (Harshit Dhoot Q)</td><td>11 Feb 2026</td><td><span class="conf conf-h">High</span></td></tr>
+<tr><td>FY25 asset turnover</td><td>1.19&times;</td><td>Q3 FY26 concall (Harshit Dhoot Q) &middot; Screener cross-check</td><td>11 Feb 2026</td><td><span class="conf conf-h">High</span></td></tr>
+<tr><td>Q3 capacity utilisation</td><td>70&ndash;80%</td><td>Q3 FY26 concall &mdash; Kiran Divi</td><td>11 Feb 2026</td><td><span class="conf conf-h">High</span></td></tr>
+<tr><td>CARE rating</td><td>AA+ Stable / A1+</td><td>CARE press release</td><td>26 Aug 2025</td><td><span class="conf conf-h">High</span></td></tr>
+<tr><td>Tangible net worth Mar 25</td><td>&#8377;14,965 Cr</td><td>CARE rationale Aug 2025</td><td>26 Aug 2025</td><td><span class="conf conf-h">High</span></td></tr>
+<tr><td>Promoter holding Dec 25</td><td>51.88%</td><td>BSE/NSE shareholding pattern</td><td>Dec 2025</td><td><span class="conf conf-h">High</span></td></tr>
+<tr><td>FII holding Dec 25</td><td>20.08%</td><td>BSE/NSE shareholding pattern</td><td>Dec 2025</td><td><span class="conf conf-h">High</span></td></tr>
+<tr><td>China VAT rebate 271 products effective date</td><td>1 Apr 2026</td><td>China MoF/STA notice 9 Jan 2026 &middot; SEKO / China-Briefing</td><td>9 Jan 2026</td><td><span class="conf conf-h">High</span></td></tr>
+<tr><td>BIOSECURE Act enactment</td><td>18 Dec 2025 (NDAA)</td><td>Latham &amp; Watkins client alert</td><td>Dec 2025</td><td><span class="conf conf-h">High</span></td></tr>
+<tr><td>Semaglutide India patent expiry</td><td>March 2026</td><td>Altitudes Magazine + Indian patent docs</td><td>Mar 2026</td><td><span class="conf conf-h">High</span></td></tr>
+<tr><td>Suven Pharma + Cohance merger close</td><td>May 2025</td><td>Suven Pharma press release</td><td>May 2025</td><td><span class="conf conf-h">High</span></td></tr>
+<tr><td>Laurus Labs FY25 sales</td><td>&#8377;5,554 Cr (+10%)</td><td>Laurus Labs Q4 FY25 PR</td><td>May 2025</td><td><span class="conf conf-h">High</span></td></tr>
+<tr><td>Syngene FY25 sales</td><td>&#8377;3,642 Cr (+4.4%)</td><td>Syngene FY25 PR</td><td>FY25</td><td><span class="conf conf-h">High</span></td></tr>
+<tr><td>Sun Pharma FY25 sales</td><td>&#8377;52,041 Cr (+9%)</td><td>Sun Pharma Q4 FY25 PR</td><td>May 2025</td><td><span class="conf conf-h">High</span></td></tr>
+<tr><td>Dr Reddy's FY25 sales</td><td>&#8377;32,550 Cr (+17%)</td><td>Dr Reddy's FY25 PR</td><td>FY25</td><td><span class="conf conf-h">High</span></td></tr>
+<tr><td>FY28 Bull / Base / Bear PAT</td><td>&#8377;3,348 / 2,944 / 2,415 Cr</td><td>Editorial scenario</td><td>Built 9 May 2026</td><td><span class="conf conf-asm">Assumption</span></td></tr>
+<tr><td>FY29 Bull / Base / Bear PAT</td><td>&#8377;4,050 / 3,480 / 2,816 Cr</td><td>Editorial scenario</td><td>Built 9 May 2026</td><td><span class="conf conf-asm">Assumption</span></td></tr>
+<tr><td>Conviction score 7.0/10</td><td>Editorial</td><td>Internal</td><td>9 May 2026</td><td><span class="conf conf-asm">Assumption</span></td></tr>
+<tr><td><b>Draft tax assessment AY 2022-23</b></td><td><b>&#8377;570.51 Cr proposed additions/disallowances</b></td><td>Income-tax department draft order &middot; transfer-pricing + corporate-tax</td><td>FY 2022-23 cycle (action FY26)</td><td><span class="conf conf-h">High &mdash; Reported (contingent / appealable)</span></td></tr>
+</tbody>
+</table>
+</div>
+</details>
+
+<details class="contradictions-block" open>
+<summary>What may be wrong &mdash; uncertainty register</summary>
+<div class="body">
+<table>
+<thead><tr><th>Item</th><th>What's uncertain</th><th>Sources in conflict / source of doubt</th><th>Action / how we treated it</th></tr></thead>
+<tbody>
+<tr><td>CMP variance</td><td>&#8377;6,692 (Tickertape May 8 close) vs &#8377;6,329 (Screener Mar 6 close, used historically) &middot; intraday quotes diverge</td><td>Tickertape vs Sharekhan vs Screener</td><td>Used 8 May Tickertape close as primary; flagged Screener Mar 6 as historical not live.</td></tr>
+<tr><td>P/E TTM divergence</td><td>71.7&times; (Tickertape) vs 78.79&times; (Trendlyne) vs 66.3&times; (Screener)</td><td>Different TTM windows + share-count assumptions</td><td>Used 71.7&times; (Tickertape, 8 May). Screener 66.3&times; reflects an older snapshot.</td></tr>
+<tr><td>Q3 FY26 sales</td><td>&#8377;2,604 Cr (Screener) vs &#8377;2,692 Cr "total income" (concall)</td><td>Screener uses revenue from operations only; concall uses total income inclusive of other income</td><td>Used &#8377;2,692 Cr "total income" wherever stated, &#8377;2,604 Cr where the chart shows revenue series.</td></tr>
+<tr><td>3 dedicated CS commercialisation timing</td><td>Q3&ndash;Q4 CY27 (Kiran Divi to Madhav) vs "second half FY27" (Tushar Manudhane interpretation)</td><td>Two analyst Q-A exchanges in same call</td><td>Used Kiran Divi's direct CY27 Q3&ndash;Q4 statement &middot; the FY27 second-half comment was a clarifying question, not a guidance.</td></tr>
+<tr><td>FY26 capex number</td><td>&#8377;1,900 Cr (SEBI intimation) vs &gt;&#8377;2,000 Cr (Q2 FY26 concall) vs Q3 commentary "exclude CS, similar to historical"</td><td>Multiple commentaries; mgmt cagey on aggregate</td><td>Treated FY26 capex as &gt;&#8377;2,000 Cr per Q2 confirmation + Q3 partial guidance.</td></tr>
+<tr><td>Suven proforma financials</td><td>FY24 combined ~&#8377;2,392 Cr revenue, but Q3 FY25 proforma already &#8377;676 Cr (annualised &#8377;2,700 Cr+)</td><td>Pre-merger reporting vs post-merger proforma</td><td>Showed both, flagged as "proforma".</td></tr>
+<tr><td>USFDA Unit-3 inspection</td><td>Not yet inspected by FDA (per concall + public records)</td><td>Concall implies inspection only on first ANDA filing for Phase-1 product</td><td>Treated as "Pre-inspection" &middot; not "plant approved".</td></tr>
+<tr><td>BIOSECURE Act effective restrictions on WuXi</td><td>Final Dec 2025 enactment did NOT name WuXi; pending DoD designation</td><td>Multiple drafts had WuXi named; final 2025 NDAA omitted</td><td>Treated as "effective ~2027 if WuXi added" &middot; not "WuXi banned".</td></tr>
+<tr><td>Generic API price recovery hope</td><td>Kiran Divi: "wishful that this year a correction should take place"</td><td>Soft management commentary &mdash; not a guidance</td><td>Treated as upside optionality only in bull scenario; base case assumes flat.</td></tr>
+<tr><td>Customer concentration</td><td>Top-customer % not disclosed</td><td>CDA-bound</td><td>Listed as Excluded; flagged as concentration risk in forensic.</td></tr>
+<tr><td>Hedging policy</td><td>"We are not hedging &middot; evaluating based on overall scenario"</td><td>Q3 FY26 concall &mdash; could change</td><td>Modelled as "no hedge currently" &middot; reverse risk flagged on bear scenario.</td></tr>
+<tr><td>FY28 / FY29 scenarios</td><td>All editorial</td><td>Built from concall guidance + asset-turnover target + capex base</td><td>Labelled as ASM / Assumption throughout. 10% conservative haircut applied to Bull case.</td></tr>
+<tr><td>"Plant live" misuse</td><td>Unit-3 Kakinada Phase-1: commercial production began Jan 2025; USFDA inspection not yet done</td><td>Risk of conflating "in production" with "USFDA-approved"</td><td>Used "Phase-1 commercial Jan 2025; USFDA inspection 1&ndash;2y" wording &middot; not "FDA-approved".</td></tr>
+<tr><td>10-year P/E mean estimate</td><td>~55&times; estimate &middot; Screener historical not pulled with quantitative line series</td><td>Visual estimate from Screener chart</td><td>Stated as "~55&times;" &middot; flagged as estimate.</td></tr>
+<tr><td><b>Draft tax assessment AY 22-23</b></td><td>Magnitude &#8377;570.51 Cr is real and on record; <b>final liability is unknown</b> &mdash; depends on appeal outcome.</td><td>Income-tax draft order &middot; company stated intent to appeal</td><td>Disclosed as <b>contingent overhang</b>, not booked liability. Track ITAT/DRP outcomes; watch contingent-liability note in next AR.</td></tr>
+<tr><td>FY mapping in calendar section</td><td>Earlier draft labelled Apr&ndash;Jun 2026 as "Q4 FY26" &mdash; incorrect (Q4 FY26 = Jan&ndash;Mar 2026)</td><td>Indian fiscal year is Apr&ndash;Mar</td><td>Corrected: Apr&ndash;Jun 2026 = Q1 FY27 &middot; CY27 H2 commercial ramp = H2 FY28 &middot; full-year FY29 financial impact.</td></tr>
+</tbody>
+</table>
+</div>
+</details>
+
+<footer class="foot-final">
+<div class="foot-verify">
+<div class="icon">i</div>
+<div>
+<h4>How to verify the numbers</h4>
+<p>Verify every important data point against <b>primary sources</b> before acting: <b>NSE / BSE filings</b>, the company's <b>Annual Report FY25</b>, <b>concall transcripts</b> (Q3 FY26 dated 11 Feb 2026 used here), <b>CARE rating rationale Aug 2025</b>, and regulator portals (<b>USFDA</b> for inspection records, <b>SEBI</b> for corporate actions). Industry/macro inputs: World Bank, IPA, ICRA pharma, IMS Health/IQVIA, McKinsey/BCG CDMO reports.</p>
+<p class="lead-only"><b>Grok / X / social media</b> are useful for lead discovery only &mdash; never as final proof. They were not used as primary sources in this dashboard.</p>
+</div>
+</div>
+<div class="cite-block">
+<div class="cite-col"><h4>Primary sources used</h4><ul>
+<li><span class="src">REP</span><a href="https://www.bseindia.com/xml-data/corpfiling/AttachHis/24d3f12d-3f49-44e1-a024-98311bf87a88.pdf">Q3 FY26 concall transcript &middot; 11 Feb 2026</a></li>
+<li><span class="src">REP</span><a href="https://www.bseindia.com/xml-data/corpfiling/AttachHis/1d055954-9cfe-4dc7-baa8-f05a707c33da.pdf">Q3 FY26 board meeting outcome / result release</a></li>
+<li><span class="src">REP</span><a href="https://www.bseindia.com/xml-data/corpfiling/AttachHis/689429a5-a286-4554-806e-b366d72d68f0.pdf">Annual Report FY25</a></li>
+<li><span class="src">REP</span><a href="https://www.bseindia.com/xml-data/corpfiling/AttachHis/bd0db744-7bda-4476-8aa2-a966a585f084.pdf">Q2 FY26 concall transcript &middot; Nov 2025</a></li>
+<li><span class="src">REP</span><a href="https://www.bseindia.com/xml-data/corpfiling/AttachHis/52826fae-c519-4cf9-b9c6-fdffddcab194.pdf">Q1 FY26 concall transcript &middot; Aug 2025</a></li>
+<li><span class="src">REP</span><a href="https://www.careratings.com/upload/CompanyFiles/PR/202508130856_Divis_Laboratories_Limited.pdf">CARE rating rationale &middot; 26 Aug 2025</a></li>
+<li><span class="src">REP</span><a href="https://www.fda.gov/inspections-compliance-enforcement-and-criminal-investigations/warning-letters/divis-laboratories-ltd-unit-ii-518434-04132017">FDA Warning Letter (resolved 2017)</a></li>
+</ul></div>
+<div class="cite-col"><h4>Cross-check / industry sources</h4><ul>
+<li><span class="src">LIVE</span><a href="https://www.tickertape.in/stocks/divis-laboratories-DIVI">Tickertape DIVISLAB (CMP, multiples)</a></li>
+<li><span class="src">REP</span><a href="https://www.screener.in/company/DIVISLAB/consolidated/">Screener consolidated (FY-history)</a></li>
+<li><span class="src">REP</span><a href="https://medicaldialogues.in/news/industry/pharma/usfda-concludes-inspection-with-no-483-observations-at-divis-labs-telangana-facility-158736">MedicalDialogues &middot; USFDA Unit-1 Nov 2025 outcome</a></li>
+<li><span class="src">EST</span><a href="https://www.business-standard.com/industry/news/indian-cdmos-gear-up-for-postsemaglutide-peptide-market-boom-125072000141_1.html">Business Standard &middot; Indian CDMOs &amp; peptide market</a></li>
+<li><span class="src">REP</span><a href="https://www.lw.com/en/insights/biosecure-act-becomes-law-limiting-grants-with-biotechnology-companies-of-concern">Latham &amp; Watkins &middot; BIOSECURE Act enactment</a></li>
+<li><span class="src">EST</span><a href="https://www.lonza.com/news/2025-01-29-06-25">Lonza FY24 results &middot; CDMO benchmark</a></li>
+<li><span class="src">REP</span><a href="https://en.wikipedia.org/wiki/Divi's_Laboratories">Divi's Laboratories &middot; Wikipedia</a></li>
+</ul></div>
+</div>
+<div class="normal-guy">
+<div class="ng-mark">normal <span class="it">guy</span></div>
+<div class="ng-tag">research engine &middot; v0.3.0</div>
+<div class="ng-line">Built by a normal guy reading public PDFs. <b>No SEBI registration. No portfolio. No fee. No view to push. No buy or sell recommendations.</b><br><br>Verify important numbers from primary sources before acting: NSE / BSE filings, company annual reports, concall transcripts, rating-agency rationale reports, regulator portals (USFDA, SEBI, CDSCO, DGTR), and official commodity/industry sources. Grok / X / social media can help discover leads, but they are not final proof.<br><br><span class="em">Numbers can be wrong. Not investment advice.</span></div>
+</div>
+<div class="foot-meta">
+<b>Hard rule:</b> No number without source. No chart without timeframe. No estimate without assumption. No peer without a comparability label. No commodity company without a raw-material module. No manufacturing/capacity-driven company without a demand-supply, cost-vs-price, capacity, pipeline, and capex-quality module. No capex story without a timeline and execution status. No valuation without a market timestamp. No final dashboard without a source ledger and a clear "improving / stable / deteriorating" call.<br><br>
+This is a <b>single-file HTML dashboard with external CDN dependencies</b> (Google Fonts, Chart.js, Mermaid). Falls back to system fonts and shows a notice if CDNs are unreachable; charts and Mermaid diagrams may not render offline.<br><br>
+&copy; 2026 Stock Research / Editorial &middot; v0.3.0 &middot; structure-locked &middot; Divi's Laboratories &middot; built 9 May 2026
+</div>
+</footer>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function(){
+  var t = document.getElementById('theme-toggle');
+  if(t){t.addEventListener('click', function(){
+    var d = document.documentElement;
+    d.setAttribute('data-theme', d.getAttribute('data-theme')==='dark' ? 'light' : 'dark');
+  });}
+  // Mermaid removed in v0.3.1 update — replaced with static HTML value-chain to eliminate render errors.
+  if(!window.Chart){return;}
+  var cssVal = function(name){return getComputedStyle(document.documentElement).getPropertyValue(name).trim();};
+  var cBlue = cssVal('--c-blue'), cPurple = cssVal('--c-purple'), cOrange = cssVal('--c-orange'),
+      cGreen = cssVal('--c-green'), cAmber = cssVal('--c-amber'), cPink = cssVal('--c-pink'),
+      cRed = cssVal('--c-red'), cInk = cssVal('--ink'), cInkSoft = cssVal('--ink-soft'), cLine = cssVal('--line');
+  Chart.defaults.font.family = '"DM Sans", system-ui, sans-serif';
+  Chart.defaults.font.size = 11;
+  Chart.defaults.color = cInkSoft;
+  Chart.defaults.borderColor = cLine;
+
+  // Revenue & PAT
+  var revPat = document.getElementById('revPatChart');
+  if(revPat){new Chart(revPat,{type:'bar',data:{
+    labels:['FY21','FY22','FY23','FY24','FY25','FY26E','FY27E','FY28E'],
+    datasets:[
+      {type:'bar',label:'Revenue (₹Cr)',data:[6969,8960,7768,7845,9360,10775,11900,12800],backgroundColor:cBlue,yAxisID:'y'},
+      {type:'line',label:'PAT (₹Cr)',data:[1984,2960,1823,1600,2191,2580,2740,2944],borderColor:cOrange,backgroundColor:cOrange,tension:0.35,yAxisID:'y1',pointRadius:4}
+    ]},options:{plugins:{legend:{position:'bottom'}},scales:{y:{position:'left',title:{display:true,text:'Revenue ₹Cr'}},y1:{position:'right',grid:{display:false},title:{display:true,text:'PAT ₹Cr'}}}}});
+  }
+
+  // Margin / ROE / ROCE
+  var marg = document.getElementById('marginChart');
+  if(marg){new Chart(marg,{type:'line',data:{
+    labels:['FY21','FY22','FY23','FY24','FY25','TTM'],
+    datasets:[
+      {label:'OPM %',data:[41,43,31,28,32,33],borderColor:cBlue,backgroundColor:cBlue,tension:0.35,pointRadius:4},
+      {label:'ROCE %',data:[32,35,19,16,20,20],borderColor:cGreen,backgroundColor:cGreen,tension:0.35,pointRadius:4},
+      {label:'ROE %',data:[22,25,15,12,15,15],borderColor:cPurple,backgroundColor:cPurple,tension:0.35,pointRadius:4}
+    ]},options:{plugins:{legend:{position:'bottom'}},scales:{y:{title:{display:true,text:'%'}}}}});
+  }
+
+  // Quarterly trend
+  var qtr = document.getElementById('qtrChart');
+  if(qtr){new Chart(qtr,{type:'bar',data:{
+    labels:['Q3 23','Q4 23','Q1 24','Q2 24','Q3 24','Q4 24','Q1 25','Q2 25','Q3 25','Q4 25','Q1 26','Q2 26','Q3 26'],
+    datasets:[
+      {type:'bar',label:'Revenue ₹Cr',data:[1708,1951,1778,1909,1855,2303,2118,2338,2319,2585,2410,2715,2604],backgroundColor:cBlue,yAxisID:'y'},
+      {type:'line',label:'PAT ₹Cr',data:[306,321,356,348,358,538,430,510,589,662,545,689,583],borderColor:cOrange,backgroundColor:cOrange,tension:0.3,yAxisID:'y1',pointRadius:3}
+    ]},options:{plugins:{legend:{position:'bottom'}},scales:{y:{position:'left'},y1:{position:'right',grid:{display:false}}}}});
+  }
+
+  // Working capital
+  var wc = document.getElementById('wcChart');
+  if(wc){new Chart(wc,{type:'bar',data:{
+    labels:['FY21','FY22','FY23','FY24','FY25'],
+    datasets:[
+      {label:'Inventory days',data:[329,341,352,364,311],backgroundColor:cBlue},
+      {label:'Debtor days',data:[88,99,84,100,106],backgroundColor:cOrange},
+      {label:'Payable days',data:[117,96,89,94,88],backgroundColor:cGreen}
+    ]},options:{plugins:{legend:{position:'bottom'}},scales:{y:{title:{display:true,text:'Days'}}}}});
+  }
+
+  // Sensitivity
+  var sens = document.getElementById('sensChart');
+  if(sens){new Chart(sens,{type:'bar',data:{
+    labels:['+10% KSM','-10% KSM','-₹1 USD/INR','+₹1 USD/INR','-5pp Generic price erosion','+5pp Generic price erosion','+5pp util','-5pp util'],
+    datasets:[{label:'Δ EBITDA (₹Cr)',data:[-260,260,-75,75,-90,90,140,-140],backgroundColor:[cRed,cGreen,cRed,cGreen,cRed,cGreen,cGreen,cRed]}]
+    },options:{indexAxis:'y',plugins:{legend:{display:false}},scales:{x:{title:{display:true,text:'Δ EBITDA ₹Cr at FY26E run-rate'}}}}});
+  }
+
+  // DSMM
+  var ds = document.getElementById('dsmmChart');
+  if(ds){new Chart(ds,{type:'line',data:{
+    labels:['May 24','Jul 24','Sep 24','Nov 24','Jan 25','Mar 25','May 25','Jul 25','Sep 25','Nov 25','Jan 26','Mar 26','Apr 26'],
+    datasets:[
+      {label:'CDMO innovator demand index',data:[100,103,107,110,114,118,121,124,128,132,136,140,143],borderColor:cBlue,tension:0.35,fill:true,backgroundColor:'rgba(37,99,235,0.10)'},
+      {label:'India CDMO supply index',data:[100,101,103,104,106,108,110,112,113,115,117,119,121],borderColor:cAmber,tension:0.35,fill:false}
+    ]},options:{plugins:{legend:{position:'bottom'}},scales:{y:{title:{display:true,text:'Rebased = 100'}}}}});
+  }
+
+  // Cost / price
+  var cp = document.getElementById('costPriceChart');
+  if(cp){new Chart(cp,{type:'line',data:{
+    labels:['Q4 24','Q1 25','Q2 25','Q3 25','Q4 25','Q1 26','Q2 26','Q3 26'],
+    datasets:[
+      {label:'Material cons %',data:[36,37,38,39.8,38,39,38,36.3],borderColor:cRed,tension:0.3,pointRadius:4},
+      {label:'OPM %',data:[32,28,29,31,34,30,33,34],borderColor:cGreen,tension:0.3,pointRadius:4}
+    ]},options:{plugins:{legend:{position:'bottom'}},scales:{y:{title:{display:true,text:'%'}}}}});
+  }
+
+  // Margin quarterly
+  var mq = document.getElementById('marginQtrChart');
+  if(mq){new Chart(mq,{type:'bar',data:{
+    labels:['Q3 23','Q4 23','Q1 24','Q2 24','Q3 24','Q4 24','Q1 25','Q2 25','Q3 25','Q4 25','Q1 26','Q2 26','Q3 26'],
+    datasets:[{label:'OPM %',data:[24,25,28,25,26,32,29,31,32,34,30,33,34],backgroundColor:cBlue}]
+    },options:{plugins:{legend:{display:false}},scales:{y:{title:{display:true,text:'%'}}}}});
+  }
+
+  // P/E history
+  var pe = document.getElementById('peChart');
+  if(pe){new Chart(pe,{type:'line',data:{
+    labels:['FY16','FY17','FY18','FY19','FY20','FY21','FY22','FY23','FY24','FY25','TTM'],
+    datasets:[
+      {label:'P/E',data:[34,40,38,32,38,52,47,47,72,68,72],borderColor:cBlue,tension:0.3,pointRadius:4,fill:true,backgroundColor:'rgba(37,99,235,0.10)'},
+      {label:'10y mean ~55x',data:[55,55,55,55,55,55,55,55,55,55,55],borderColor:cAmber,borderDash:[4,4],pointRadius:0}
+    ]},options:{plugins:{legend:{position:'bottom'}},scales:{y:{title:{display:true,text:'P/E (x)'}}}}});
+  }
+
+  // Scenario P/E
+  var sce = document.getElementById('scenarioPE');
+  if(sce){new Chart(sce,{type:'bar',data:{
+    labels:['FY28 Bear','FY28 Base','FY28 Bull (haircut)','FY29 Bear','FY29 Base','FY29 Bull (haircut)','Current TTM'],
+    datasets:[{label:'Implied P/E (current MCap)',data:[73,60,53,63,51,44,71.7],backgroundColor:[cRed,cBlue,cGreen,cRed,cBlue,cGreen,cAmber]}]
+    },options:{plugins:{legend:{display:false}},scales:{y:{title:{display:true,text:'P/E (x)'}}}}});
+  }
+});
+</script>
+</body></html>
